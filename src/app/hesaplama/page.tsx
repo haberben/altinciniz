@@ -1,30 +1,31 @@
 import { getMarketData } from '@/lib/api';
 import { formatAssetPrice } from '@/lib/assets';
+import { LiveMarketProvider } from '@/components/LiveMarketContext';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
-import Converter from '@/components/Converter';
-import AutoRefresh from '@/components/AutoRefresh';
+import CalculatorSuite from '@/components/CalculatorSuite';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 
-export const revalidate = 20;
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Canlı Altın ve Döviz Hesaplama Aracı (Gram, Çeyrek, Bilezik)',
+  title: 'Altın Hesaplama 2026 (Canlı) – Gram, Çeyrek, Bilezik ve Döviz Çevirici',
   description:
-    'Canlı Kapalıçarşı fiyatlarıyla gram altın, çeyrek altın, 22 ayar bilezik, yarım, tam, Cumhuriyet altını ve döviz hesaplama aracı. Anlık alış-satış tutarı hesaplayın.',
+    'Canlı Kapalıçarşı fiyatlarıyla iki yönlü altın hesaplama aracı: gram altın, çeyrek altın, 22 ayar bilezik, düğün takı sepeti, kâr-zarar ve TL bütçe hesaplama.',
   alternates: {
     canonical: '/hesaplama',
   },
   openGraph: {
-    title: 'Canlı Altın Hesaplama Aracı | Altıncınız',
-    description: 'Elinizdeki altın ve dövizin anlık alış-satış değerini saniyeler içinde hesaplayın.',
+    title: 'Canlı Altın Hesaplama Merkezi | Altıncınız',
+    description: 'Altın ↔ TL çevirici, çoklu düğün/portföy sepeti, kâr-zarar ve 24/22/18/14 ayar dönüştürücü.',
     url: 'https://altinciniz.com/hesaplama',
   },
 };
 
 export default async function CalculationPage() {
-  const { items, updateDate, updateDateLong } = await getMarketData();
+  const marketData = await getMarketData();
+  const { items, updateDateLong } = marketData;
 
   const gramAltin = items.find((i) => i.slug === 'gram-altin');
   const ceyrek = items.find((i) => i.slug === 'ceyrek-altin');
@@ -65,11 +66,20 @@ export default async function CalculationPage() {
       },
       {
         '@type': 'WebApplication',
-        name: 'Altıncınız Canlı Altın ve Döviz Hesaplama',
+        name: 'Altıncınız Canlı Altın ve Döviz Hesaplama Merkezi',
         url: `${siteUrl}/hesaplama`,
         applicationCategory: 'FinanceApplication',
         operatingSystem: 'All',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'TRY' },
+      },
+      {
+        '@type': 'HowTo',
+        name: 'Canlı Altın Fiyatı Nasıl Hesaplanır?',
+        step: [
+          { '@type': 'HowToStep', position: 1, name: 'Altın veya döviz türünü seçin', text: 'Gram altın, çeyrek, 22 ayar bilezik, Cumhuriyet veya döviz türlerinden birini seçin.' },
+          { '@type': 'HowToStep', position: 2, name: 'Miktarı veya TL bütçenizi girin', text: 'Elinizdeki gram/adet miktarını veya ayırdığınız TL tutarını yazın.' },
+          { '@type': 'HowToStep', position: 3, name: 'Alış ve Satış karşılıklarını okuyun', text: 'Bozdurma işlemi için Alış tutarını, satın alma için Satış tutarını anında görün.' },
+        ],
       },
       {
         '@type': 'FAQPage',
@@ -95,11 +105,9 @@ export default async function CalculationPage() {
   ].filter((p): p is { label: string; item: NonNullable<typeof p.item>; qty: number } => Boolean(p.item));
 
   return (
-    <>
-      <AutoRefresh intervalMs={20000} />
+    <LiveMarketProvider initialData={marketData} pollIntervalMs={5000}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-
-      <SiteHeader items={items} updateDate={updateDate} activePath="/hesaplama" />
+      <SiteHeader activePath="/hesaplama" />
 
       <main className="page-wrapper">
         <div className="page-content animate-in">
@@ -110,18 +118,16 @@ export default async function CalculationPage() {
           </nav>
 
           <div>
-            <h1 style={{ fontSize: 26, fontWeight: 900, color: 'var(--text-primary)', margin: '0 0 6px' }}>
-              Canlı Altın ve Döviz Hesaplama Aracı
+            <h1 style={{ fontSize: 'clamp(22px, 5vw, 28px)', fontWeight: 900, color: 'var(--text-primary)', margin: '0 0 6px' }}>
+              Canlı Altın Hesaplama ve Çevirici Merkezi
             </h1>
             <p style={{ fontSize: 14, color: 'var(--text-secondary)', margin: 0 }}>
-              {updateDateLong} itibarıyla güncel Kapalıçarşı kurları üzerinden hem bozdurma (alış) hem satın alma (satış) tutarını hesaplayın.
+              {updateDateLong} itibarıyla anlık güncellenen Kapalıçarşı kurları üzerinden çevirici, düğün/portföy sepeti, kâr-zarar ve ayar hesaplamalarını yapın.
             </p>
           </div>
 
-          {/* İnteraktif Hesaplayıcı */}
-          <Converter items={items} defaultSlug="gram-altin" />
+          <CalculatorSuite defaultSlug="gram-altin" />
 
-          {/* Hazır Özet Tablosu */}
           <section className="card" style={{ overflow: 'hidden' }}>
             <div className="card-header">
               <h2 className="card-header-title">Sık Hesaplanan Altın ve Döviz Tutarları</h2>
@@ -131,23 +137,23 @@ export default async function CalculationPage() {
               <table className="price-table" aria-label="Popüler hesaplama örnekleri">
                 <thead>
                   <tr>
-                    <th style={{ textAlign: 'left', paddingLeft: 20 }}>Hesaplama Kalemi</th>
+                    <th style={{ textAlign: 'left', paddingLeft: 14 }}>Hesaplama Kalemi</th>
                     <th style={{ textAlign: 'right' }}>Bozdurma (Alış)</th>
-                    <th style={{ textAlign: 'right', paddingRight: 20 }}>Satış Tutarı</th>
+                    <th style={{ textAlign: 'right', paddingRight: 14 }}>Satış Tutarı</th>
                   </tr>
                 </thead>
                 <tbody>
                   {quickPresets.map(({ label, item, qty }) => (
                     <tr key={label}>
-                      <td style={{ paddingLeft: 20 }}>
+                      <td style={{ paddingLeft: 14 }}>
                         <Link href={`/${item.slug}`} className="price-name" style={{ textDecoration: 'none' }}>
                           {label}
                         </Link>
                       </td>
-                      <td style={{ textAlign: 'right' }}>
+                      <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                         <span className="price-buy">{formatAssetPrice(item.priceBuying * qty, item)}</span>
                       </td>
-                      <td style={{ textAlign: 'right', paddingRight: 20 }}>
+                      <td style={{ textAlign: 'right', whiteSpace: 'nowrap', paddingRight: 14 }}>
                         <span className="price-sell">{formatAssetPrice(item.priceSelling * qty, item)}</span>
                       </td>
                     </tr>
@@ -157,7 +163,6 @@ export default async function CalculationPage() {
             </div>
           </section>
 
-          {/* Bilgilendirme + SSS */}
           <div className="responsive-two-col">
             <section className="seo-section">
               <h2>Altın Hesaplama Nasıl Yapılır?</h2>
@@ -165,7 +170,7 @@ export default async function CalculationPage() {
                 Altın ve döviz hesaplamasında dikkat edilmesi gereken en önemli nokta, elinizdeki varlığı bozduracaksanız <strong>Alış</strong> sütununu, satın alacaksanız <strong>Satış</strong> sütununu referans almaktır.
               </p>
               <p>
-                Örneğin elinizde 10 gram altın varsa, güncel satış değeri yaklaşık <strong>{sample10Gram}</strong> seviyesindedir. Aracımız tüm altın türlerini (gram, çeyrek, yarım, tam, Cumhuriyet, 22 ayar bilezik) ve majör dövizleri otomatik güncel kurla çarpar.
+                Örneğin elinizde 10 gram altın varsa, güncel satış değeri yaklaşık <strong>{sample10Gram}</strong> seviyesindedir. Yukarıdaki 4 sekmeli aracımızla hem TL bütçenizle kaç gram/adet alabileceğinizi hem de düğün takı sepetinizin toplamını anlık hesaplayabilirsiniz.
               </p>
             </section>
 
@@ -185,6 +190,6 @@ export default async function CalculationPage() {
       </main>
 
       <SiteFooter />
-    </>
+    </LiveMarketProvider>
   );
 }

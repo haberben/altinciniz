@@ -1,15 +1,13 @@
 import { getMarketData } from '@/lib/api';
-import { getAssetSpec, formatAssetPrice, SLUG_REDIRECTS, ASSET_SPECS } from '@/lib/assets';
+import { getAssetSpec, formatAssetPrice, SLUG_REDIRECTS } from '@/lib/assets';
+import { LiveMarketProvider } from '@/components/LiveMarketContext';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
-import Converter from '@/components/Converter';
-import PriceCard from '@/components/PriceCard';
-import AutoRefresh from '@/components/AutoRefresh';
+import LiveAssetDetailView from '@/components/LiveAssetDetailView';
 import { notFound, permanentRedirect } from 'next/navigation';
-import Link from 'next/link';
 import type { Metadata } from 'next';
 
-export const revalidate = 15;
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const redirectTarget = SLUG_REDIRECTS[params.slug];
@@ -27,7 +25,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const priceText = item ? formatAssetPrice(item.priceSelling, item) : '';
 
   const title = priceText
-    ? `${spec.name} Fiyatı: ${priceText} (${updateDateLong}) – Canlı Ne Kadar?`
+    ? `${spec.name} Fiyatı: ${priceText} (${updateDateLong}) – Bugün Ne Kadar?`
     : `${spec.name} Fiyatı (Canlı) – ${spec.seoTitleSuffix}`;
 
   const description = item
@@ -59,21 +57,18 @@ export default async function AssetDetailPage({ params }: { params: { slug: stri
     notFound();
   }
 
-  const { items, serbestItems, updateDate, updateDateLong, updatedIso } = await getMarketData();
+  const marketData = await getMarketData();
+  const { items, updateDateLong, updatedIso } = marketData;
   const item = items.find((i) => i.slug === spec.slug);
 
   if (!item) {
     notFound();
   }
 
-  const serbestMatch = serbestItems.find((s) => s.slug === item.slug);
   const spread = Math.max(0, item.priceSelling - item.priceBuying);
   const spreadPct = item.priceSelling > 0 ? (spread / item.priceSelling) * 100 : 0;
-  const isUp = (item.changePercent ?? 0) >= 0;
-
   const categoryLabel =
     item.type === 'gold' ? 'Altın Fiyatları' : item.type === 'currency' ? 'Döviz Kurları' : 'Değerli Madenler';
-
   const buyStr = formatAssetPrice(item.priceBuying, item);
   const sellStr = formatAssetPrice(item.priceSelling, item);
 
@@ -88,10 +83,6 @@ export default async function AssetDetailPage({ params }: { params: { slug: stri
     },
     ...spec.extraFaq,
   ];
-
-  const relatedItems = items
-    .filter((i) => i.slug !== item.slug && (i.type === item.type || ['gram-altin', 'ceyrek-altin', 'dolar'].includes(i.slug)))
-    .slice(0, 4);
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://altinciniz.com';
 
@@ -117,6 +108,7 @@ export default async function AssetDetailPage({ params }: { params: { slug: stri
               priceCurrency: item.unit === 'USD' ? 'USD' : 'TRY',
               price: item.priceSelling,
               availability: 'https://schema.org/InStock',
+              priceValidUntil: updatedIso.slice(0, 10),
             }
           : undefined,
       },
@@ -132,207 +124,13 @@ export default async function AssetDetailPage({ params }: { params: { slug: stri
   };
 
   return (
-    <>
-      <AutoRefresh intervalMs={20000} />
+    <LiveMarketProvider initialData={marketData} pollIntervalMs={5000}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
-
-      <SiteHeader items={items} updateDate={updateDate} activePath={`/${spec.slug}`} />
-
+      <SiteHeader activePath={`/${spec.slug}`} />
       <main className="page-wrapper">
-        <div className="page-content animate-in">
-          {/* Breadcrumb */}
-          <nav className="breadcrumb" aria-label="Sayfa konumu">
-            <Link href="/">Ana Sayfa</Link>
-            <span aria-hidden="true">/</span>
-            <Link href="/">{categoryLabel}</Link>
-            <span aria-hidden="true">/</span>
-            <span style={{ color: 'var(--text-primary)', fontWeight: 700 }}>{spec.name}</span>
-          </nav>
-
-          {/* Ana Fiyat Hero Kartı */}
-          <section className="card" style={{ padding: '24px 24px' }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: 20 }}>
-              <div style={{ flex: '1 1 280px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
-                  <span className="live-badge">Canlı</span>
-                  {spec.purity && <span className="badge-gold">{spec.purity}</span>}
-                  {spec.weight && <span className="badge-gold">{spec.weight}</span>}
-                </div>
-
-                <h1 style={{ fontSize: 'clamp(22px, 5vw, 28px)', fontWeight: 900, color: 'var(--text-primary)', margin: '0 0 10px', lineHeight: 1.2 }}>
-                  {spec.name} Fiyatı Ne Kadar?
-                </h1>
-                <p style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.65, margin: '0 0 14px', maxWidth: 640 }}>
-                  {spec.seoLead}
-                </p>
-                <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: 0 }}>
-                  {updateDateLong} · Son Güncelleme:{' '}
-                  <time dateTime={updatedIso} style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
-                    {item.updateTime || updateDate}
-                  </time>
-                </p>
-              </div>
-
-              {/* Sağ Alış / Satış Kutuları */}
-              <div style={{ flex: '1 1 280px', maxWidth: 440, display: 'grid', gap: 10 }}>
-                <div className="detail-dual-grid">
-                  <div style={{ background: 'var(--bg-table-h)', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px' }}>
-                    <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>
-                      Alış (Bozdurma)
-                    </div>
-                    <div style={{ fontSize: 'clamp(17px, 4.5vw, 22px)', fontWeight: 800, color: 'var(--text-primary)' }}>{buyStr}</div>
-                  </div>
-
-                  <div style={{ background: 'var(--gold-bg)', border: '1px solid var(--gold-border)', borderRadius: 10, padding: '12px 14px' }}>
-                    <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--gold-dark)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>
-                      Satış Fiyatı
-                    </div>
-                    <div style={{ fontSize: 'clamp(18px, 4.8vw, 24px)', fontWeight: 900, color: 'var(--text-primary)' }}>{sellStr}</div>
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '10px 14px', background: 'var(--bg-table-h)', borderRadius: 8, border: '1px solid var(--border)', fontSize: 12 }}>
-                  <span>
-                    Makas: <strong style={{ color: 'var(--text-primary)' }}>{formatAssetPrice(spread, item)}</strong> (%{spreadPct.toFixed(2)})
-                  </span>
-                  {item.changePercent !== undefined && (
-                    <span className={isUp ? 'badge-up' : 'badge-down'}>
-                      {isUp ? '▲' : '▼'} {Math.abs(item.changePercent).toFixed(2)}%
-                    </span>
-                  )}
-                  {serbestMatch && serbestMatch.priceSelling !== item.priceSelling && (
-                    <span style={{ color: 'var(--text-secondary)' }}>
-                      Serbest: <strong>{formatAssetPrice(serbestMatch.priceSelling, item)}</strong>
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Hızlı Çoklu Miktar Tablosu (1, 5, 10, 50, 100 vb.) */}
-          {spec.quickAmounts.length > 1 && item.unit === 'TRY' && (
-            <section className="card" style={{ overflow: 'hidden' }}>
-              <div className="card-header">
-                <h2 className="card-header-title">Hızlı {spec.shortName} Hesaplama Tablosu</h2>
-                <span style={{ fontSize: 11, fontWeight: 700, color: 'rgba(255,255,255,0.75)' }}>
-                  CANLI ÇARPAN
-                </span>
-              </div>
-              <div style={{ overflowX: 'auto' }}>
-                <table className="price-table" aria-label={`${spec.name} miktar tablosu`}>
-                  <thead>
-                    <tr>
-                      <th style={{ textAlign: 'left', paddingLeft: 20 }}>Miktar</th>
-                      <th style={{ textAlign: 'right' }}>Bozdurma (Alış Toplamı)</th>
-                      <th style={{ textAlign: 'right', paddingRight: 20 }}>Satın Alma (Satış Toplamı)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {spec.quickAmounts.map((qty) => (
-                      <tr key={qty}>
-                        <td style={{ paddingLeft: 20 }}>
-                          <span className="price-name">
-                            {new Intl.NumberFormat('tr-TR').format(qty)} {spec.unitLabel} {spec.shortName}
-                          </span>
-                        </td>
-                        <td style={{ textAlign: 'right' }}>
-                          <span className="price-buy">{formatAssetPrice(qty * item.priceBuying, item)}</span>
-                        </td>
-                        <td style={{ textAlign: 'right', paddingRight: 20 }}>
-                          <span className="price-sell">{formatAssetPrice(qty * item.priceSelling, item)}</span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          )}
-
-          {/* Sayfa İçi Çevirici */}
-          {item.unit === 'TRY' && (
-            <section aria-label="Özel miktar hesaplama">
-              <Converter items={items} defaultSlug={item.slug} />
-            </section>
-          )}
-
-          {/* Ürün Hakkında Detaylı Rehber + SSS */}
-          <div className="responsive-two-col">
-            <section className="seo-section">
-              <h2>{spec.name} Nedir ve Fiyatı Nasıl Belirlenir?</h2>
-              <p>{spec.aboutText}</p>
-              <p>
-                Kapalıçarşı ve serbest piyasa arasındaki makas farklarını görmek için{' '}
-                <Link href="/" style={{ color: 'var(--gold-dark)', fontWeight: 700 }}>
-                  ana sayfadaki piyasa karşılaştırma tablosunu
-                </Link>{' '}
-                inceleyebilir veya özel tutarlar için{' '}
-                <Link href="/hesaplama" style={{ color: 'var(--gold-dark)', fontWeight: 700 }}>
-                  altın hesaplama aracını
-                </Link>{' '}
-                kullanabilirsiniz.
-              </p>
-            </section>
-
-            <section className="seo-section">
-              <h2>{spec.shortName} Sık Sorulan Sorular</h2>
-              <div style={{ display: 'grid', gap: 12 }}>
-                {faqs.map(({ q, a }) => (
-                  <details key={q} open style={{ borderBottom: '1px solid var(--border)', paddingBottom: 10 }}>
-                    <summary style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', cursor: 'pointer' }}>{q}</summary>
-                    <p style={{ marginTop: 6 }}>{a}</p>
-                  </details>
-                ))}
-              </div>
-            </section>
-          </div>
-
-          {/* İlgili Altın ve Döviz Sayfaları */}
-          {relatedItems.length > 0 && (
-            <section>
-              <h2 style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 12px' }}>
-                İlgili Canlı Piyasa Fiyatları
-              </h2>
-              <div className="summary-grid">
-                {relatedItems.map((rel) => (
-                  <PriceCard key={rel.slug} item={rel} />
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* Tüm Varlıklara Hızlı Erişim */}
-          <section className="seo-section">
-            <h2>Diğer Altın ve Döviz Fiyatları</h2>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              {Object.values(ASSET_SPECS)
-                .filter((s) => s.slug !== spec.slug)
-                .map((s) => (
-                  <Link
-                    key={s.slug}
-                    href={`/${s.slug}`}
-                    prefetch={false}
-                    style={{
-                      padding: '6px 12px',
-                      borderRadius: 999,
-                      border: '1px solid var(--border)',
-                      background: 'var(--bg-table-h)',
-                      color: 'var(--text-secondary)',
-                      fontSize: 12,
-                      fontWeight: 600,
-                      textDecoration: 'none',
-                    }}
-                  >
-                    {s.shortName}
-                  </Link>
-                ))}
-            </div>
-          </section>
-        </div>
+        <LiveAssetDetailView slug={spec.slug} />
       </main>
-
       <SiteFooter />
-    </>
+    </LiveMarketProvider>
   );
 }

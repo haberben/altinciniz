@@ -58,7 +58,6 @@ function safeParseFloat(raw: string | undefined): number {
     const withoutThousands = clean.replace(/\./g, '');
     return parseFloat(withoutThousands.replace(',', '.')) || 0;
   }
-  // If multiple dots (e.g. 1.234.567) treat as thousands
   const dots = (clean.match(/\./g) || []).length;
   if (dots > 1) {
     return parseFloat(clean.replace(/\./g, '')) || 0;
@@ -73,7 +72,7 @@ function cleanText(htmlStr: string): string {
 function extractNameAndTime(raw: string): { name: string; updateTime?: string } {
   const timeMatch = raw.match(/(\d{2}:\d{2}:\d{2})/);
   const updateTime = timeMatch ? timeMatch[1] : undefined;
-  let name = raw
+  const name = raw
     .replace(/\d{4}-\d{2}-\d{2}\s*/g, '')
     .replace(/\d{2}:\d{2}:\d{2}/g, '')
     .replace(/^Kuyumcular Odası Altın Fiyatları\s*/i, '')
@@ -85,7 +84,6 @@ function extractNameAndTime(raw: string): { name: string; updateTime?: string } 
 function mapRawNameToSlug(rawName: string): string | null {
   const lower = rawName.toLocaleLowerCase('tr-TR');
 
-  // Altın çeşitleri (önce spesifik eski / ayar / sikke eşleştirmeleri!)
   if (lower.includes('çeyrek') && lower.includes('eski')) return 'ceyrek-eski';
   if (lower.includes('yarım') && lower.includes('eski')) return 'yarim-eski';
   if (lower.includes('tam') && lower.includes('eski')) return 'tam-eski';
@@ -104,12 +102,10 @@ function mapRawNameToSlug(rawName: string): string | null {
   if (lower.includes('gremse')) return 'gremse-altin';
   if (lower.includes('altın ons') || lower === 'ons altın') return 'altin-ons';
 
-  // Değerli madenler
   if (lower.includes('altın/gümüş') || lower.includes('xau/xag')) return 'altin-gumus-oran';
   if (lower.includes('gümüş ons')) return 'gumus-ons';
   if (lower.includes('gümüş')) return 'gumus';
 
-  // Döviz
   if (lower === 'dolar' || lower === 'usd' || lower.includes('amerikan doları')) return 'dolar';
   if (lower === 'euro' || lower === 'eur') return 'euro';
   if (lower === 'pound' || lower === 'sterlin' || lower.includes('sterlin')) return 'sterlin';
@@ -153,7 +149,6 @@ function buildAsset(
 function parseChangeCell(raw: string): { sell?: number; changePercent?: number; changeAmount?: number } {
   const sellMatch = raw.match(/^[\d.,]+/);
   const sell = sellMatch ? safeParseFloat(sellMatch[0]) : undefined;
-  // Supports both "-0.26 %" and "% 2.21"
   const pctMatch = raw.match(/([+-]?[\d.,]+)\s*%/) || raw.match(/%\s*([+-]?[\d.,]+)/);
   const changePercent = pctMatch ? safeParseFloat(pctMatch[1]) : undefined;
   const amtMatch = raw.match(/\(\s*([+-]?[\d.,]+)\s*\)/);
@@ -168,12 +163,13 @@ async function fetchSource1(): Promise<AssetItem[] | null> {
   try {
     const url = 'https://anlikaltinfiyatlari.com/altin/kapalicarsi';
     const res = await fetch(url, {
+      cache: 'no-store',
       headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
         Accept: 'text/html,application/xhtml+xml',
+        'Cache-Control': 'no-cache',
       },
-      next: { revalidate: 15 },
-      signal: AbortSignal.timeout(3500),
+      signal: AbortSignal.timeout(3000),
     });
     if (!res.ok) return null;
     const html = await res.text();
@@ -205,7 +201,7 @@ async function fetchSource1(): Promise<AssetItem[] | null> {
 }
 
 // ─────────────────────────────────────────────────────────────
-// KAYNAK 2: canlialtinfiyatlari.com (Kuyumcular Odası + Serbest Piyasa + Bankalar + Gümüş)
+// KAYNAK 2: canlialtinfiyatlari.com
 // ─────────────────────────────────────────────────────────────
 async function fetchSource2(): Promise<{
   kuyumcuItems: AssetItem[];
@@ -215,12 +211,13 @@ async function fetchSource2(): Promise<{
   try {
     const url = 'https://canlialtinfiyatlari.com/kuyumcular-odasi-altin-fiyatlari.html';
     const res = await fetch(url, {
+      cache: 'no-store',
       headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
         Accept: 'text/html,application/xhtml+xml',
+        'Cache-Control': 'no-cache',
       },
-      next: { revalidate: 15 },
-      signal: AbortSignal.timeout(3500),
+      signal: AbortSignal.timeout(3000),
     });
     if (!res.ok) return null;
     const html = await res.text();
@@ -247,7 +244,6 @@ async function fetchSource2(): Promise<{
         if (cells.length < 3) continue;
 
         if (isBankTable && cells.length >= 4) {
-          // Reject stale rows with explicit past date like 2026-08-25
           if (/\d{4}-\d{2}-\d{2}/.test(cells[0])) continue;
           const { name, updateTime } = extractNameAndTime(cells[0]);
           if (!name) continue;
@@ -267,7 +263,6 @@ async function fetchSource2(): Promise<{
         }
 
         if (isSilverTable && cells.length >= 4) {
-          // Row shape: ["Gümüş Gram", "TL", "71.3763", "4.92 %"]
           const { name, updateTime } = extractNameAndTime(cells[0]);
           const slug = mapRawNameToSlug(name);
           if (!slug) continue;
@@ -324,17 +319,20 @@ async function fetchSource2(): Promise<{
 }
 
 // ─────────────────────────────────────────────────────────────
-// KAYNAK 3: Truncgil JSON API (Cloudflare-Safe Enrichment & Fallback)
+// KAYNAK 3: Truncgil JSON API (Anlık Cloudflare-Safe)
 // ─────────────────────────────────────────────────────────────
 async function fetchTruncgilData(): Promise<AssetItem[] | null> {
   try {
     const res = await fetch('https://finans.truncgil.com/today.json', {
-      headers: { 'User-Agent': 'Mozilla/5.0' },
-      next: { revalidate: 15 },
-      signal: AbortSignal.timeout(3500),
+      cache: 'no-store',
+      headers: { 'User-Agent': 'Mozilla/5.0', 'Cache-Control': 'no-cache' },
+      signal: AbortSignal.timeout(3000),
     });
     if (!res.ok) return null;
     const json = await res.json();
+    const apiTime = typeof json['Update_Date'] === 'string' && json['Update_Date'].length >= 19
+      ? json['Update_Date'].slice(11, 19)
+      : undefined;
 
     const mapKeys: [string, string][] = [
       ['gram-altin', 'gram-altin'],
@@ -368,7 +366,7 @@ async function fetchTruncgilData(): Promise<AssetItem[] | null> {
       const sell = safeParseFloat(raw['Satış'] || raw['Satis'] || '0');
       const pctMatch = String(raw['Değişim'] || '').match(/([+-]?[\d.,]+)/);
       const chg = pctMatch ? safeParseFloat(pctMatch[1]) : undefined;
-      const item = buildAsset(slug, buy, sell, chg);
+      const item = buildAsset(slug, buy, sell, chg, undefined, apiTime);
       if (item) items.push(item);
     }
 
@@ -380,23 +378,26 @@ async function fetchTruncgilData(): Promise<AssetItem[] | null> {
 
 function mergeBySlug(primary: AssetItem[], secondary: AssetItem[]): AssetItem[] {
   const map = new Map<string, AssetItem>();
-  for (const item of primary) {
-    map.set(item.slug, item);
-  }
+  for (const item of primary) map.set(item.slug, item);
   for (const item of secondary) {
-    if (!map.has(item.slug)) {
-      map.set(item.slug, item);
-    }
+    if (!map.has(item.slug)) map.set(item.slug, item);
   }
   return Array.from(map.values());
 }
 
+function timeToSec(hhmmss?: string): number {
+  if (!hhmmss) return -1;
+  const parts = hhmmss.split(':').map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return -1;
+  return parts[0] * 3600 + parts[1] * 60 + parts[2];
+}
+
 // ─────────────────────────────────────────────────────────────
-// ANA VERİ ORKESTRASYONU
+// ANA VERİ ORKESTRASYONU (Önbelleksiz Anlık Veri Akışı)
 // ─────────────────────────────────────────────────────────────
 export async function getMarketData(): Promise<MarketResponse> {
-  const epoch30s = Math.floor(Date.now() / 30000);
-  const rotateToSource2 = epoch30s % 2 !== 0;
+  const epoch15s = Math.floor(Date.now() / 15000);
+  const rotateToSource2 = epoch15s % 2 !== 0;
 
   const [res1, res2, res3] = await Promise.allSettled([
     fetchSource1(),
@@ -408,10 +409,19 @@ export async function getMarketData(): Promise<MarketResponse> {
   const s2 = res2.status === 'fulfilled' ? res2.value : null;
   const s3 = res3.status === 'fulfilled' ? res3.value : null;
 
+  // Hangisinin saati daha taze kontrol et (ör. biri 20 sn gerideyse taze olanı öne al)
+  const s1Time = timeToSec(s1?.find((i) => i.slug === 'gram-altin')?.updateTime);
+  const s2Time = timeToSec(s2?.kuyumcuItems?.find((i) => i.slug === 'gram-altin')?.updateTime);
+
+  let preferSource2 = rotateToSource2;
+  if (s1Time >= 0 && s2Time >= 0 && Math.abs(s1Time - s2Time) > 15 && Math.abs(s1Time - s2Time) < 43200) {
+    preferSource2 = s2Time > s1Time;
+  }
+
   let items: AssetItem[] = [];
   let activeSource = 'Kapalıçarşı';
 
-  if (rotateToSource2) {
+  if (preferSource2) {
     if (s2?.kuyumcuItems?.length) {
       items = mergeBySlug(s2.kuyumcuItems, s1 || []);
       activeSource = 'Kuyumcular Odası & Serbest Piyasa';
@@ -429,18 +439,16 @@ export async function getMarketData(): Promise<MarketResponse> {
     }
   }
 
-  // Missing assets enrichment (Cumhuriyet Altını, 18 Ayar, ek dövizler) from Serbest + Truncgil
   if (s2?.serbestItems?.length) {
     items = mergeBySlug(items, s2.serbestItems);
   }
   if (s3?.length) {
     items = mergeBySlug(items, s3);
-    if (activeSource === 'Kapalıçarşı' && !s1?.length && !s2?.kuyumcuItems?.length) {
+    if (!s1?.length && !s2?.kuyumcuItems?.length) {
       activeSource = 'Piyasa Verisi';
     }
   }
 
-  // Ensure cumhuriyet-altini always aligns if missing (same Darphane 7.216g standard as ata-altin)
   if (!items.some((i) => i.slug === 'cumhuriyet-altini')) {
     const ata = items.find((i) => i.slug === 'ata-altin');
     if (ata) {
@@ -449,7 +457,6 @@ export async function getMarketData(): Promise<MarketResponse> {
     }
   }
 
-  // Ultimate fallback shield only if ALL 3 external providers fail simultaneously
   if (items.length === 0) {
     const staticFallback: [string, number, number][] = [
       ['gram-altin', 6035, 6130],
@@ -483,14 +490,12 @@ export async function getMarketData(): Promise<MarketResponse> {
     activeSource = 'Yedek Piyasa Verisi';
   }
 
-  // Serbest piyasa comparison items (use Source 2 Table 1 or Truncgil real toptan prices)
-  let serbestItems: AssetItem[] = s2?.serbestItems?.length
+  const serbestItems: AssetItem[] = s2?.serbestItems?.length
     ? mergeBySlug(s2.serbestItems, s3 || [])
     : s3?.length
       ? s3
       : items;
 
-  // Real banks from Source 2 (sorted by narrowest spread first!), fallback calculated cleanly if Source 2 down
   let banks: BankItem[] = (s2?.banks || [])
     .slice()
     .sort((a, b) => a.spread - b.spread);

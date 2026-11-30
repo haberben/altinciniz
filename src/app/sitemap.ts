@@ -18,7 +18,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${baseUrl}/hesaplama`,
       lastModified: now,
       changeFrequency: 'hourly',
+      priority: 0.95,
+    },
+    {
+      url: `${baseUrl}/makaleler`,
+      lastModified: now,
+      changeFrequency: 'daily',
       priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/topluluk`,
+      lastModified: now,
+      changeFrequency: 'daily',
+      priority: 0.85,
     },
     {
       url: `${baseUrl}/hakkimizda`,
@@ -53,7 +65,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${baseUrl}/altin/${slug}`,
     lastModified: now,
     changeFrequency: 'daily',
-    priority: 0.8,
+    priority: 0.85,
   }));
 
   return [...staticRoutes, ...assetRoutes, ...guideRoutes];

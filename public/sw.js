@@ -1,5 +1,5 @@
-// Minimal pass-through Service Worker for PWA installability (no stale price caching)
-self.addEventListener('install', (event) => {
+// v2 - Strict pass-through Service Worker (never caches live gold prices)
+self.addEventListener('install', () => {
   self.skipWaiting();
 });
 
@@ -8,6 +8,5 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Always let network handle requests so live gold/currency prices stay real-time
   if (event.request.method !== 'GET') return;
 });

@@ -2,21 +2,30 @@
 
 import { useState, useMemo, useId } from 'react';
 import type { AssetItem } from '@/lib/api';
+import { useLiveMarket } from './LiveMarketContext';
 
 interface Props {
-  items: AssetItem[];
+  items?: AssetItem[];
   defaultSlug?: string;
 }
 
 const PRESETS = [1, 5, 10, 20, 50, 100];
 
-export default function Converter({ items, defaultSlug = 'gram-altin' }: Props) {
+export default function Converter({ items: propItems, defaultSlug = 'gram-altin' }: Props) {
   const inputId = useId();
   const selectId = useId();
 
+  const ctx = useLiveMarket(
+    propItems
+      ? { items: propItems, serbestItems: propItems, banks: [], updateDate: '', updateDateLong: '', updatedIso: '', activeSource: '' }
+      : undefined
+  );
+
+  const rawItems = propItems && !ctx.lastTickMs ? propItems : ctx.market.items;
+
   const selectableItems = useMemo(
-    () => items.filter((i) => i.unit === 'TRY'),
-    [items]
+    () => rawItems.filter((i) => i.unit === 'TRY'),
+    [rawItems]
   );
 
   const initialSlug = selectableItems.some((i) => i.slug === defaultSlug)

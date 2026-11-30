@@ -10,7 +10,7 @@ export default function BankTable({ banks }: { banks: BankItem[] }) {
   if (!validBanks.length) return null;
 
   return (
-    <div className="card" style={{ overflow: 'hidden' }}>
+    <div id="bankalar" className="card" style={{ overflow: 'hidden' }}>
       <div className="card-header" style={{ flexWrap: 'wrap', gap: 6 }}>
         <h2 className="card-header-title">Banka Gram Altın Fiyatları</h2>
         <span className="hide-mobile" style={{ fontSize: 11, fontWeight: 700, color: 'rgba(255,255,255,0.72)', letterSpacing: '0.05em' }}>

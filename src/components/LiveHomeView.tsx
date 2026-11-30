@@ -1,0 +1,235 @@
+'use client';
+
+import Link from 'next/link';
+import { useLiveMarket } from './LiveMarketContext';
+import { formatAssetPrice } from '@/lib/assets';
+import { SEO_GUIDES } from '@/lib/guides';
+import PriceCard from './PriceCard';
+import GoldTabTable from './GoldTabTable';
+import DataTable from './DataTable';
+import BankTable from './BankTable';
+import Converter from './Converter';
+
+const GOLD_ORDER = [
+  'gram-altin', 'has-altin', '22-ayar-bilezik', '18-ayar-altin', '14-ayar-altin',
+  'ceyrek-altin', 'ceyrek-eski', 'yarim-altin', 'yarim-eski',
+  'tam-altin', 'tam-eski', 'cumhuriyet-altini', 'ata-altin', 'besli-ata', 'gremse-altin',
+];
+
+export default function LiveHomeView() {
+  const { market, isSyncing, refreshNow } = useLiveMarket();
+  const { items, serbestItems, banks, updateDate, updateDateLong, updatedIso, activeSource } = market;
+
+  const tableGolds = [
+    ...GOLD_ORDER.map((s) => items.find((i) => i.slug === s)).filter(Boolean),
+    ...items.filter((i) => i.type === 'gold' && !GOLD_ORDER.includes(i.slug)),
+  ] as typeof items;
+
+  const currencies = items.filter((i) => i.type === 'currency');
+  const metals = items.filter((i) => i.type === 'metal');
+
+  const gramAltin = items.find((i) => i.slug === 'gram-altin');
+  const ceyrek = items.find((i) => i.slug === 'ceyrek-altin');
+  const bilezik22 = items.find((i) => i.slug === '22-ayar-bilezik');
+  const dolar = items.find((i) => i.slug === 'dolar');
+  const euro = items.find((i) => i.slug === 'euro');
+
+  const faqs = [
+    {
+      q: 'Bugün gram altın ne kadar?',
+      a: `Anlık Kapalıçarşı verilerine göre gram altın alış fiyatı ${gramAltin ? formatAssetPrice(gramAltin.priceBuying, gramAltin) : 'canlı tablodan'}, satış fiyatı ise ${gramAltin ? formatAssetPrice(gramAltin.priceSelling, gramAltin) : 'güncel olarak'} seviyesindedir.`,
+    },
+    {
+      q: 'Çeyrek altın kaç TL oldu?',
+      a: `Bugün yeni tarihli çeyrek altın alış ${ceyrek ? formatAssetPrice(ceyrek.priceBuying, ceyrek) : 'güncel'}, satış ${ceyrek ? formatAssetPrice(ceyrek.priceSelling, ceyrek) : 'canlı'} fiyattan işlem görmektedir. Çeyrek altın 22 ayar olup 1,75 gram ağırlığındadır.`,
+    },
+    {
+      q: '22 ayar bilezik gram fiyatı ne kadar?',
+      a: `22 ayar bilezik (%91,6 saflık) anlık gram satış fiyatı ${bilezik22 ? formatAssetPrice(bilezik22.priceSelling, bilezik22) : 'tabloda yer aldığı şekildedir'}. Model işçiliğine göre vitrin fiyatı değişebilir.`,
+    },
+    {
+      q: 'Has altın ile gram altın arasındaki fark nedir?',
+      a: 'Has altın %99,5-%99,9 saflıkta ham 24 ayar altındır ve tüm kuyumcu fiyatlamalarının bazını oluşturur. Paketli gram altınlarda rafineri ve ambalaj maliyeti nedeniyle küçük fark bulunabilir.',
+    },
+    {
+      q: 'Kapalıçarşı ve banka altın fiyatları neden farklıdır?',
+      a: 'Kapalıçarşı fiziki arz-talep ve dar makasla çalışırken, bankalar dijital altın alım-satımında özellikle mesai saatleri dışında daha geniş makas aralığı uygulayabilir. Banka makas tablomuzdan en uygun kurumu kıyaslayabilirsiniz.',
+    },
+  ];
+
+  const quickLinks = [
+    { label: 'Gram Altın Fiyatı', href: '/gram-altin' },
+    { label: 'Çeyrek Altın Ne Kadar?', href: '/ceyrek-altin' },
+    { label: '22 Ayar Bilezik Gram', href: '/22-ayar-bilezik' },
+    { label: 'Cumhuriyet Altını', href: '/cumhuriyet-altini' },
+    { label: 'Tam Altın Fiyatı', href: '/tam-altin' },
+    { label: 'Yarım Altın Fiyatı', href: '/yarim-altin' },
+    { label: 'Ata Altın Fiyatı', href: '/ata-altin' },
+    { label: 'Canlı Dolar Kuru', href: '/dolar' },
+    { label: 'Canlı Euro Kuru', href: '/euro' },
+    { label: 'Gümüş Gram Fiyatı', href: '/gumus' },
+    { label: 'Altın Hesaplama Aracı', href: '/hesaplama' },
+    { label: 'Altın Rehberi & Makaleler', href: '/makaleler' },
+    { label: 'Yatırımcı Soru-Cevap', href: '/topluluk' },
+  ];
+
+  const featuredGuides = Object.values(SEO_GUIDES).slice(0, 6);
+
+  return (
+    <div className="page-content animate-in">
+      {/* Sayfa Başlığı + Canlı Saat + Yenile */}
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+        <div>
+          <h1 style={{ fontSize: 'clamp(21px, 4.8vw, 26px)', fontWeight: 900, color: 'var(--text-primary)', margin: '0 0 6px', lineHeight: 1.25 }}>
+            Canlı Altın Fiyatları: Kapalıçarşı Gram Altın, Çeyrek ve Döviz Kurları{' '}
+            <span className="live-badge" style={{ verticalAlign: 'middle', marginLeft: 4 }}>
+              ANLIK
+            </span>
+          </h1>
+          <p style={{ fontSize: 13, color: 'var(--text-secondary)', margin: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+            <span>
+              {updateDateLong} · Akış: <strong style={{ color: 'var(--text-primary)' }}>{activeSource}</strong> · Güncelleme:{' '}
+              <time dateTime={updatedIso} style={{ fontWeight: 800, color: 'var(--text-primary)' }}>
+                {updateDate}
+              </time>
+            </span>
+            <button
+              type="button"
+              onClick={refreshNow}
+              style={{
+                background: 'var(--bg-card)',
+                border: '1px solid var(--border-strong)',
+                borderRadius: 6,
+                padding: '2px 8px',
+                fontSize: 11,
+                fontWeight: 700,
+                color: 'var(--text-primary)',
+                cursor: 'pointer',
+              }}
+            >
+              {isSyncing ? 'Güncelleniyor...' : '↻ Yenile'}
+            </button>
+          </p>
+        </div>
+      </div>
+
+      {/* Hızlı Özet Kartları (2x2 Mobilde, 4 Masaüstünde) */}
+      <div className="summary-grid">
+        {[gramAltin, ceyrek, dolar, euro]
+          .filter((x): x is NonNullable<typeof x> => Boolean(x))
+          .map((item) => (
+            <PriceCard key={item.slug} item={item} />
+          ))}
+      </div>
+
+      {/* AI Overview / Hızlı Piyasa Özeti Kapsülü */}
+      {gramAltin && ceyrek && dolar && (
+        <section
+          className="card"
+          aria-label="Anlık piyasa özeti"
+          style={{
+            padding: '14px 18px',
+            borderLeft: '4px solid var(--gold)',
+            background: '#fffdf7',
+          }}
+        >
+          <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', margin: 0, lineHeight: 1.65 }}>
+            <strong style={{ color: 'var(--text-primary)' }}>Anlık Piyasa Özeti ({updateDateLong}):</strong>{' '}
+            Kapalıçarşı’da <strong>gram altın</strong> alış <strong>{formatAssetPrice(gramAltin.priceBuying, gramAltin)}</strong>, satış{' '}
+            <strong>{formatAssetPrice(gramAltin.priceSelling, gramAltin)}</strong>; <strong>çeyrek altın</strong> satış{' '}
+            <strong>{formatAssetPrice(ceyrek.priceSelling, ceyrek)}</strong> ve <strong>Dolar kuru</strong>{' '}
+            <strong>{formatAssetPrice(dolar.priceSelling, dolar)}</strong> seviyesinden işlem görmektedir.
+          </p>
+        </section>
+      )}
+
+      {/* Sekmeli Altın Tablosu */}
+      <GoldTabTable items={tableGolds} serbestItems={serbestItems} />
+
+      {/* Döviz ve Değerli Madenler */}
+      <div className="market-two-col">
+        <DataTable items={currencies} title="Canlı Döviz Kurları" />
+        {metals.length > 0 && <DataTable items={metals} title="Değerli Madenler & Ons" />}
+      </div>
+
+      {/* Banka Tablosu */}
+      <BankTable banks={banks} />
+
+      {/* Hesaplama Aracı */}
+      <section aria-label="Canlı altın hesaplama aracı">
+        <Converter items={items} />
+      </section>
+
+      {/* Öne Çıkan Rehber Makaleler */}
+      <section className="seo-section">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
+          <h2 style={{ margin: 0 }}>Altın Yatırımı ve Hesaplama Rehberleri</h2>
+          <Link href="/makaleler" style={{ fontSize: 13, fontWeight: 700, color: 'var(--gold-dark)', textDecoration: 'none' }}>
+            Tüm 14 Makaleyi Gör →
+          </Link>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 14 }}>
+          {featuredGuides.map((g) => (
+            <Link
+              key={g.slug}
+              href={`/altin/${g.slug}`}
+              prefetch={false}
+              style={{
+                padding: '14px 16px',
+                borderRadius: 10,
+                border: '1px solid var(--border)',
+                background: 'var(--bg-table-h)',
+                textDecoration: 'none',
+                display: 'grid',
+                gap: 6,
+              }}
+            >
+              <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--gold-dark)' }}>{g.badge}</span>
+              <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.35 }}>{g.title}</span>
+              <span style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5 }}>{g.description}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Hızlı Sayfalar */}
+      <section className="seo-section">
+        <h2>Popüler Altın, Döviz ve Araç Sayfaları</h2>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          {quickLinks.map((q) => (
+            <Link
+              key={q.href}
+              href={q.href}
+              prefetch={false}
+              style={{
+                padding: '7px 14px',
+                borderRadius: 999,
+                border: '1px solid var(--border-strong)',
+                background: 'var(--bg-table-h)',
+                color: 'var(--text-primary)',
+                fontSize: 13,
+                fontWeight: 600,
+                textDecoration: 'none',
+              }}
+            >
+              {q.label}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Sık Sorulan Sorular */}
+      <section className="seo-section">
+        <h2>Sık Sorulan Sorular</h2>
+        <div style={{ display: 'grid', gap: 14 }}>
+          {faqs.map(({ q, a }) => (
+            <details key={q} style={{ borderBottom: '1px solid var(--border)', paddingBottom: 12 }}>
+              <summary style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', cursor: 'pointer' }}>{q}</summary>
+              <p style={{ marginTop: 8 }}>{a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

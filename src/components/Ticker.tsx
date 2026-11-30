@@ -1,5 +1,8 @@
+'use client';
+
 import type { AssetItem } from '@/lib/api';
 import { formatAssetPrice } from '@/lib/assets';
+import { useLiveMarket } from './LiveMarketContext';
 import Link from 'next/link';
 
 const KEY_ASSETS = [
@@ -11,7 +14,15 @@ const KEY_ASSETS = [
   { slug: 'euro', label: 'EURO' },
 ];
 
-export default function Ticker({ items, updateDate }: { items: AssetItem[]; updateDate?: string }) {
+export default function Ticker({ items: propItems, updateDate: propDate }: { items?: AssetItem[]; updateDate?: string }) {
+  const ctx = useLiveMarket(
+    propItems
+      ? { items: propItems, serbestItems: propItems, banks: [], updateDate: propDate || '', updateDateLong: '', updatedIso: '', activeSource: '' }
+      : undefined
+  );
+  const items = propItems && !ctx.lastTickMs ? propItems : ctx.market.items;
+  const updateDate = ctx.market.updateDate || propDate;
+
   if (!items?.length) return null;
 
   const keyItems = KEY_ASSETS
@@ -25,7 +36,6 @@ export default function Ticker({ items, updateDate }: { items: AssetItem[]; upda
 
   return (
     <div className="site-ticker">
-      {/* Üst satır: Anahtar varlık kutuları */}
       <div style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
         <div className="page-wrapper">
           <div style={{ display: 'flex', overflowX: 'auto', alignItems: 'stretch' }} className="no-scrollbar">
@@ -39,16 +49,16 @@ export default function Ticker({ items, updateDate }: { items: AssetItem[]; upda
                   style={{
                     display: 'flex',
                     flexDirection: 'column',
-                    padding: '10px 16px',
+                    padding: '9px 14px',
                     borderRight: '1px solid rgba(255,255,255,0.07)',
                     textDecoration: 'none',
-                    minWidth: 132,
+                    minWidth: 124,
                     flexShrink: 0,
                     transition: 'background 0.15s',
                   }}
                   className="hover-ticker-box"
                 >
-                  <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.08em', color: 'rgba(255,255,255,0.6)', textTransform: 'uppercase' }}>
+                  <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.08em', color: 'rgba(255,255,255,0.62)', textTransform: 'uppercase' }}>
                     {label}
                   </span>
                   <span style={{ fontSize: 15, fontWeight: 900, color: '#ffffff', lineHeight: 1.25, marginTop: 2 }}>
@@ -69,18 +79,35 @@ export default function Ticker({ items, updateDate }: { items: AssetItem[]; upda
             })}
 
             {updateDate && (
-              <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, padding: '0 14px', flexShrink: 0 }}>
-                <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#4ade80', display: 'inline-block' }} />
-                <span style={{ fontSize: 11, fontWeight: 700, color: 'rgba(255,255,255,0.75)', whiteSpace: 'nowrap' }}>
-                  Canlı · {updateDate}
-                </span>
+              <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, padding: '0 12px', flexShrink: 0 }}>
+                <button
+                  type="button"
+                  onClick={() => ctx.refreshNow()}
+                  title="Fiyatları şimdi yenile"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    background: 'rgba(255,255,255,0.07)',
+                    border: '1px solid rgba(255,255,255,0.16)',
+                    borderRadius: 999,
+                    padding: '4px 10px',
+                    cursor: 'pointer',
+                    color: '#ffffff',
+                    fontSize: 11,
+                    fontWeight: 700,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  <span style={{ width: 7, height: 7, borderRadius: '50%', background: ctx.isSyncing ? '#FCE782' : '#4ade80', display: 'inline-block' }} />
+                  <span>Canlı · {updateDate}</span>
+                </button>
               </div>
             )}
           </div>
         </div>
       </div>
 
-      {/* Alt satır: Kayan tüm varlık şeridi */}
       <div style={{ height: 32, overflow: 'hidden', display: 'flex', alignItems: 'center' }} aria-hidden="true">
         <div className="ticker-scroll">
           {[...tickerItems, ...tickerItems].map((item, i) => {

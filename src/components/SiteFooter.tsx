@@ -70,11 +70,12 @@ export default function SiteFooter() {
             </h3>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8, fontSize: 13 }}>
               <li><Link href="/hesaplama" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Canlı Altın Hesaplama</Link></li>
+              <li><Link href="/makaleler" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Tüm Makaleler &amp; Rehber</Link></li>
+              <li><Link href="/topluluk" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Soru-Cevap &amp; Piyasa Nabzı</Link></li>
+              <li><Link href="/altin/gram-altin-nasil-hesaplanir" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Gram Altın Nasıl Hesaplanır?</Link></li>
               <li><Link href="/altin/gram-altin-fiyati-2026" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Gram Altın 2026 Analizi</Link></li>
-              <li><Link href="/altin/ceyrek-altin-fiyati-2026" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Çeyrek Altın 2026 Rehberi</Link></li>
               <li><Link href="/altin/22-ayar-bilezik-fiyatlari-2026" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>22 Ayar Bilezik 2026</Link></li>
-              <li><Link href="/altin/gram-altin-dun-ne-kadardi" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Dün Altın Ne Kadardı?</Link></li>
-              <li><Link href="/altin/kapalicarsi-harem-farki-nedir" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Kapalıçarşı ve Harem Farkı</Link></li>
+              <li><Link href="/altin/fiziki-altin-mi-banka-altin-hesabi-mi" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Banka mı Fiziki Altın mı?</Link></li>
               <li><Link href="/altin/altin-makas-araligi-nedir" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Altın Makas Aralığı Nedir?</Link></li>
             </ul>
           </div>

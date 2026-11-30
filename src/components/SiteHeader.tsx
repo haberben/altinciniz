@@ -4,7 +4,7 @@ import Ticker from './Ticker';
 import { InstallAppButton } from './InstallAppPrompt';
 
 interface Props {
-  items: AssetItem[];
+  items?: AssetItem[];
   updateDate?: string;
   activePath?: string;
 }
@@ -19,14 +19,15 @@ const NAV_LINKS = [
   { label: 'Euro', href: '/euro' },
   { label: 'Gümüş', href: '/gumus' },
   { label: 'Altın Hesaplama', href: '/hesaplama' },
+  { label: 'Makaleler', href: '/makaleler' },
+  { label: 'Soru-Cevap', href: '/topluluk' },
 ];
 
 export default function SiteHeader({ items, updateDate, activePath = '/' }: Props) {
   return (
     <header>
-      {/* Marka Şeridi */}
       <div className="site-brand-bar">
-        <div className="page-wrapper" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, paddingBottom: 10, gap: 12, flexWrap: 'wrap' }}>
+        <div className="page-wrapper" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, paddingBottom: 10, gap: 10, flexWrap: 'wrap' }}>
           <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
             <span
               style={{
@@ -49,8 +50,8 @@ export default function SiteHeader({ items, updateDate, activePath = '/' }: Prop
               <span style={{ fontSize: 18, fontWeight: 900, color: '#ffffff', letterSpacing: '-0.02em' }}>
                 <span style={{ color: '#FCE782' }}>Altın</span>cınız
               </span>
-              <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.65)', fontWeight: 500 }}>
-                Kapalıçarşı &amp; Serbest Piyasa Canlı Veri Merkezi
+              <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.68)', fontWeight: 500 }}>
+                Kapalıçarşı &amp; Serbest Piyasa Anlık Veri
               </span>
             </span>
           </Link>
@@ -71,16 +72,14 @@ export default function SiteHeader({ items, updateDate, activePath = '/' }: Prop
                 whiteSpace: 'nowrap',
               }}
             >
-              Hesaplama
+              Altın Hesaplama
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Üst Canlı Şerit */}
       <Ticker items={items} updateDate={updateDate} />
 
-      {/* Ana Navigasyon */}
       <nav className="site-nav" aria-label="Ana gezinme">
         <div className="page-wrapper">
           <div style={{ display: 'flex', overflowX: 'auto' }} className="no-scrollbar">

@@ -1,4 +1,5 @@
 import { getMarketData } from '@/lib/api';
+import { LiveMarketProvider } from '@/components/LiveMarketContext';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import Link from 'next/link';
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
-  const { items, updateDate } = await getMarketData();
+  const marketData = await getMarketData();
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://altinciniz.com';
 
   const breadcrumbSchema = {
@@ -26,9 +27,9 @@ export default async function AboutPage() {
   };
 
   return (
-    <>
+    <LiveMarketProvider initialData={marketData} pollIntervalMs={15000}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      <SiteHeader items={items} updateDate={updateDate} activePath="/hakkimizda" />
+      <SiteHeader activePath="/hakkimizda" />
 
       <main className="page-wrapper">
         <div className="page-content animate-in">
@@ -62,6 +63,6 @@ export default async function AboutPage() {
       </main>
 
       <SiteFooter />
-    </>
+    </LiveMarketProvider>
   );
 }

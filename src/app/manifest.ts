@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Altıncınız – Canlı Altın & Döviz Fiyatları',
     short_name: 'Altıncınız',
     description: 'Kapalıçarşı ve serbest piyasa anlık gram altın, çeyrek altın, döviz kurları ve banka makas karşılaştırması.',
-    start_url: '/?source=pwa',
+    start_url: '/',
     scope: '/',
     display: 'standalone',
     orientation: 'portrait-primary',
