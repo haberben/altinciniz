@@ -9,7 +9,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'İletişim ve Geri Bildirim',
-  description: 'Altıncınız platformu hakkında öneri, veri bildirimi ve kurumsal iş birliği kanalları.',
+  description: 'Altıncınız iletişim kanalları: infoaltinciniz@gmail.com ve X (@altinciniz) üzerinden veri bildirimi ve iş birliği talepleri.',
   alternates: { canonical: '/iletisim' },
 };
 
@@ -41,23 +41,45 @@ export default async function ContactPage() {
 
           <article className="seo-section" style={{ display: 'grid', gap: 16 }}>
             <h1 style={{ fontSize: 26, fontWeight: 900, color: 'var(--text-primary)', margin: 0 }}>
-              İletişim ve Veri Geri Bildirimi
+              İletişim ve Kurumsal Kanallar
             </h1>
             <p>
-              Altıncınız platformunda yer alan canlı piyasa tabloları, hesaplama araçları veya teknik altyapı ile ilgili görüş ve düzeltme talepleriniz için bizimle iletişime geçebilirsiniz.
+              Altıncınız platformunda yer alan canlı piyasa tabloları, hesaplama araçları, reklam/iş birliği talepleri veya veri düzeltme bildirimleriniz için resmi iletişim kanallarımızdan bize doğrudan ulaşabilirsiniz.
             </p>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
-              <div style={{ padding: 18, background: 'var(--bg-table-h)', border: '1px solid var(--border)', borderRadius: 10 }}>
-                <h2 style={{ fontSize: 15, margin: '0 0 8px' }}>Veri Doğruluğu &amp; Düzeltme</h2>
-                <p style={{ margin: 0 }}>
-                  Herhangi bir altın, döviz veya banka satırında gecikme ya da olağandışı kur farkı fark ederseniz, ilgili sayfa bağlantısını ve ekran saati bilgisini paylaşmanız inceleme sürecini hızlandırır.
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: 16 }}>
+              <div style={{ padding: 18, background: 'var(--bg-table-h)', border: '1px solid var(--border)', borderRadius: 10, display: 'grid', gap: 8 }}>
+                <h2 style={{ fontSize: 15, margin: 0 }}>Resmi E-Posta Adresi</h2>
+                <p style={{ margin: 0, fontSize: 13.5 }}>
+                  Öneri, hata bildirimi ve iş birlikleri için:
                 </p>
+                <a
+                  href="mailto:infoaltinciniz@gmail.com"
+                  style={{ fontSize: 15, fontWeight: 800, color: 'var(--gold-dark)', textDecoration: 'none', wordBreak: 'break-all' }}
+                >
+                  infoaltinciniz@gmail.com
+                </a>
               </div>
-              <div style={{ padding: 18, background: 'var(--bg-table-h)', border: '1px solid var(--border)', borderRadius: 10 }}>
-                <h2 style={{ fontSize: 15, margin: '0 0 8px' }}>Editoryal &amp; Sorumluluk</h2>
-                <p style={{ margin: 0 }}>
-                  Altıncınız bir bilgi ekranıdır; doğrudan altın alım-satımı, aracılık veya bireysel portföy danışmanlığı hizmeti vermemektedir.
+
+              <div style={{ padding: 18, background: 'var(--bg-table-h)', border: '1px solid var(--border)', borderRadius: 10, display: 'grid', gap: 8 }}>
+                <h2 style={{ fontSize: 15, margin: 0 }}>Resmi X (Twitter) Hesabı</h2>
+                <p style={{ margin: 0, fontSize: 13.5 }}>
+                  Günlük piyasa özetleri ve anlık duyurular için:
+                </p>
+                <a
+                  href="https://x.com/altinciniz"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ fontSize: 15, fontWeight: 800, color: 'var(--gold-dark)', textDecoration: 'none' }}
+                >
+                  x.com/altinciniz (@altinciniz) ↗
+                </a>
+              </div>
+
+              <div style={{ padding: 18, background: 'var(--bg-table-h)', border: '1px solid var(--border)', borderRadius: 10, display: 'grid', gap: 8 }}>
+                <h2 style={{ fontSize: 15, margin: 0 }}>Editoryal &amp; Sorumluluk</h2>
+                <p style={{ margin: 0, fontSize: 13.5 }}>
+                  Altıncınız bir finansal veri ekranıdır; doğrudan altın alım-satımı, aracılık veya bireysel portföy danışmanlığı hizmeti vermemektedir.
                 </p>
               </div>
             </div>

@@ -51,13 +51,21 @@ export function LiveMarketProvider({
       const pageLabel =
         pathname === '/hesaplama'
           ? 'Altın Hesaplama'
-          : pathname === '/makaleler'
-            ? 'Makaleler'
-            : pathname === '/topluluk'
-              ? 'Soru-Cevap'
-              : pathname.startsWith('/sehir/')
-                ? 'Şehir Fiyatları'
-                : 'Canlı Altın';
+          : pathname === '/zekat-hesaplama'
+            ? 'Zekat Hesaplama'
+            : pathname === '/birikim-hesaplama'
+              ? 'Birikim Simülatörü'
+              : pathname === '/ekonomi-takvimi'
+                ? 'Ekonomi Takvimi'
+                : pathname === '/widget'
+                  ? 'Canlı Widget'
+                  : pathname === '/makaleler'
+                    ? 'Makaleler'
+                    : pathname === '/topluluk'
+                      ? 'Soru-Cevap'
+                      : pathname.startsWith('/sehir/')
+                        ? 'Şehir Fiyatları'
+                        : 'Canlı Altın';
       document.title = `ALTINCINIZ · Gram: ${gramText} | ${pageLabel}`;
     }
   }, [market, pathname]);

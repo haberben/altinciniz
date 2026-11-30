@@ -70,27 +70,26 @@ export default function SiteFooter() {
             </h3>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8, fontSize: 13 }}>
               <li><Link href="/hesaplama" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Canlı Altın Hesaplama</Link></li>
+              <li><Link href="/zekat-hesaplama" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Altın Zekat Hesaplama</Link></li>
+              <li><Link href="/birikim-hesaplama" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Düzenli Altın Birikim Simülatörü</Link></li>
+              <li><Link href="/ekonomi-takvimi" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Ekonomi Takvimi (Fed &amp; TCMB)</Link></li>
+              <li><Link href="/widget" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Sitene Ekle (Canlı Widget)</Link></li>
               <li><Link href="/makaleler" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Tüm Makaleler &amp; Rehber</Link></li>
-              <li><Link href="/topluluk" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Soru-Cevap &amp; Piyasa Nabzı</Link></li>
-              <li><Link href="/altin/gram-altin-nasil-hesaplanir" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Gram Altın Nasıl Hesaplanır?</Link></li>
-              <li><Link href="/altin/gram-altin-fiyati-2026" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Gram Altın 2026 Analizi</Link></li>
-              <li><Link href="/altin/22-ayar-bilezik-fiyatlari-2026" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>22 Ayar Bilezik 2026</Link></li>
-              <li><Link href="/altin/fiziki-altin-mi-banka-altin-hesabi-mi" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Banka mı Fiziki Altın mı?</Link></li>
-              <li><Link href="/altin/altin-makas-araligi-nedir" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Altın Makas Aralığı Nedir?</Link></li>
+              <li><Link href="/topluluk" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Soru-Cevap &amp; Canlı Yorumlar</Link></li>
             </ul>
           </div>
 
           <div>
             <h3 style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-primary)', margin: '0 0 12px' }}>
-              Kurumsal &amp; Güven
+              Kurumsal &amp; İletişim
             </h3>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8, fontSize: 13 }}>
               <li><Link href="/hakkimizda" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Hakkımızda &amp; Veri Kaynakları</Link></li>
               <li><Link href="/iletisim" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>İletişim</Link></li>
+              <li><a href="mailto:infoaltinciniz@gmail.com" style={{ color: 'var(--gold-dark)', fontWeight: 600, textDecoration: 'none' }}>infoaltinciniz@gmail.com</a></li>
+              <li><a href="https://x.com/altinciniz" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--gold-dark)', fontWeight: 600, textDecoration: 'none' }}>X: @altinciniz ↗</a></li>
               <li><Link href="/gizlilik-politikasi" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Gizlilik ve Çerez Politikası</Link></li>
               <li><Link href="/sehir/istanbul" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>İstanbul Altın Fiyatları</Link></li>
-              <li><Link href="/sehir/ankara" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Ankara Altın Fiyatları</Link></li>
-              <li><Link href="/sehir/izmir" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>İzmir Altın Fiyatları</Link></li>
               <li><Link href="/sitemap.xml" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Site Haritası</Link></li>
               <li><InstallAppButton variant="footer" /></li>
             </ul>

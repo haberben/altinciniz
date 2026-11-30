@@ -13,53 +13,105 @@ export interface QAThread {
   relatedLabel: string;
 }
 
-const POLL_KEY = 'altinciniz_market_poll_v1';
-const NOTES_KEY = 'altinciniz_community_notes_v1';
+interface CommunityComment {
+  id: string;
+  author: string;
+  text: string;
+  sentiment: 'up' | 'flat' | 'down';
+  createdAt: string;
+}
+
+interface Votes {
+  up: number;
+  flat: number;
+  down: number;
+}
+
+const POLL_KEY = 'altinciniz_voted_v2';
 
 export default function CommunityForum({ threads }: { threads: QAThread[] }) {
   const [selectedCat, setSelectedCat] = useState<string>('Tümü');
   const [pollChoice, setPollChoice] = useState<'up' | 'flat' | 'down' | null>(null);
-  const [questionText, setQuestionText] = useState('');
-  const [userQuestions, setUserQuestions] = useState<{ id: string; text: string; date: string }[]>([]);
+  const [votes, setVotes] = useState<Votes>({ up: 0, flat: 0, down: 0 });
+  const [comments, setComments] = useState<CommunityComment[]>([]);
+  const [authorName, setAuthorName] = useState('');
+  const [commentText, setCommentText] = useState('');
+  const [sentiment, setSentiment] = useState<'up' | 'flat' | 'down'>('up');
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     try {
       const savedVote = localStorage.getItem(POLL_KEY) as 'up' | 'flat' | 'down' | null;
       if (savedVote) setPollChoice(savedVote);
-      const savedNotes = JSON.parse(localStorage.getItem(NOTES_KEY) || '[]');
-      if (Array.isArray(savedNotes)) setUserQuestions(savedNotes);
     } catch {
-      // ignore storage errors
+      // ignore
     }
+
+    fetch('/api/community')
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.votes) setVotes(data.votes);
+        if (Array.isArray(data?.comments)) setComments(data.comments);
+      })
+      .catch(() => {});
   }, []);
 
-  const vote = (choice: 'up' | 'flat' | 'down') => {
+  const totalVotes = votes.up + votes.flat + votes.down;
+  const pct = (n: number) => (totalVotes > 0 ? Math.round((n / totalVotes) * 100) : 0);
+
+  const vote = async (choice: 'up' | 'flat' | 'down') => {
+    if (pollChoice) return;
     setPollChoice(choice);
     try {
       localStorage.setItem(POLL_KEY, choice);
     } catch {
       // ignore
     }
-  };
-
-  const addQuestion = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = questionText.trim();
-    if (trimmed.length < 6) return;
-    const next = [
-      {
-        id: String(Date.now()),
-        text: trimmed,
-        date: new Intl.DateTimeFormat('tr-TR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date()),
-      },
-      ...userQuestions,
-    ].slice(0, 10);
-    setUserQuestions(next);
-    setQuestionText('');
     try {
-      localStorage.setItem(NOTES_KEY, JSON.stringify(next));
+      const res = await fetch('/api/community', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'vote', choice }),
+      });
+      const data = await res.json();
+      if (data?.votes) setVotes(data.votes);
     } catch {
       // ignore
+    }
+  };
+
+  const submitComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitting || commentText.trim().length < 5) {
+      setStatusMsg('Lütfen en az 5 karakterlik bir yorum veya soru yazın.');
+      return;
+    }
+    setSubmitting(true);
+    setStatusMsg(null);
+    try {
+      const res = await fetch('/api/community', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'comment',
+          author: authorName || 'Yatırımcı',
+          text: commentText,
+          sentiment,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setStatusMsg(data?.error || 'Yorum gönderilemedi.');
+      } else {
+        if (Array.isArray(data?.comments)) setComments(data.comments);
+        setCommentText('');
+        setStatusMsg('Yorumunuz paylaşıldı.');
+      }
+    } catch {
+      setStatusMsg('Bağlantı hatası oluştu.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -68,60 +120,152 @@ export default function CommunityForum({ threads }: { threads: QAThread[] }) {
 
   return (
     <div style={{ display: 'grid', gap: 20 }}>
-      {/* Piyasa Yön Anketi */}
+      {/* Canlı Piyasa Yön Anketi */}
       <section className="card" style={{ padding: '20px 22px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-          <TrendingUp size={18} color="#D4AF37" aria-hidden="true" />
-          <h2 style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-            Piyasa Beklenti Nabzı — Gram Altın Bu Hafta Ne Yönde Gider?
-          </h2>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <TrendingUp size={18} color="#D4AF37" aria-hidden="true" />
+            <h2 style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+              Piyasa Beklenti Anketi — Gram Altın Ne Yönde Gider?
+            </h2>
+          </div>
+          <span className="badge-gold">Toplam Oy: {totalVotes}</span>
         </div>
         <p style={{ fontSize: 13, color: 'var(--text-secondary)', margin: '0 0 14px' }}>
-          Kendi piyasa öngörünüzü işaretleyin (yalnızca kişisel takip anketidir, yatırım tavsiyesi değildir).
+          Ziyaretçi görüşünü paylaşın ve canlı dağılımı görün (yatırım tavsiyesi değildir).
         </p>
+
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
           {[
-            { id: 'up' as const, label: '▲ Yükseliş Bekliyorum', activeBg: 'var(--up-bg)', activeColor: 'var(--up)' },
-            { id: 'flat' as const, label: '● Yatay Seyir Bekliyorum', activeBg: 'var(--gold-bg)', activeColor: 'var(--gold-dark)' },
-            { id: 'down' as const, label: '▼ Düşüş / Düzeltme Bekliyorum', activeBg: 'var(--down-bg)', activeColor: 'var(--down)' },
+            { id: 'up' as const, label: '▲ Yükseliş Bekliyorum', activeBg: 'var(--up-bg)', activeColor: 'var(--up)', count: votes.up },
+            { id: 'flat' as const, label: '● Yatay Seyir', activeBg: 'var(--gold-bg)', activeColor: 'var(--gold-dark)', count: votes.flat },
+            { id: 'down' as const, label: '▼ Düşüş Bekliyorum', activeBg: 'var(--down-bg)', activeColor: 'var(--down)', count: votes.down },
           ].map((opt) => {
             const active = pollChoice === opt.id;
             return (
               <button
                 key={opt.id}
                 type="button"
+                disabled={Boolean(pollChoice)}
                 onClick={() => vote(opt.id)}
                 style={{
-                  padding: '11px 14px',
+                  padding: '12px 14px',
                   borderRadius: 8,
                   border: active ? `2px solid ${opt.activeColor}` : '1px solid var(--border-strong)',
                   background: active ? opt.activeBg : 'var(--bg-table-h)',
                   color: active ? opt.activeColor : 'var(--text-primary)',
                   fontSize: 13,
                   fontWeight: 700,
-                  cursor: 'pointer',
+                  cursor: pollChoice ? 'default' : 'pointer',
                   textAlign: 'center',
+                  display: 'grid',
+                  gap: 4,
                 }}
               >
-                {opt.label}
+                <span>{opt.label}</span>
+                {totalVotes > 0 && (
+                  <span style={{ fontSize: 11, fontWeight: 800 }}>
+                    %{pct(opt.count)} ({opt.count} oy)
+                  </span>
+                )}
               </button>
             );
           })}
         </div>
-        {pollChoice && (
-          <p style={{ fontSize: 12, color: 'var(--up)', fontWeight: 700, margin: '10px 0 0' }}>
-            ✓ Tercihiniz kaydedildi. Güncel alım-satım makaslarını ana sayfadan canlı takip edebilirsiniz.
-          </p>
+      </section>
+
+      {/* Canlı Ziyaretçi Yorum & Tartışma Alanı */}
+      <section className="card" style={{ padding: '20px 22px', display: 'grid', gap: 14 }}>
+        <h2 style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+          Canlı Piyasa Yorumları &amp; Yatırımcı Tartışma Alanı
+        </h2>
+
+        <form onSubmit={submitComment} style={{ display: 'grid', gap: 10 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))', gap: 10 }}>
+            <input
+              type="text"
+              value={authorName}
+              onChange={(e) => setAuthorName(e.target.value)}
+              placeholder="Adınız / Takma Ad (Örn: Mehmet)"
+              maxLength={32}
+              aria-label="Adınız"
+              style={{ padding: '10px 12px', borderRadius: 8, border: '1px solid var(--border-strong)', background: 'var(--bg-page)', fontSize: 13 }}
+            />
+            <select
+              value={sentiment}
+              onChange={(e) => setSentiment(e.target.value as 'up' | 'flat' | 'down')}
+              aria-label="Beklenti yönü"
+              style={{ padding: '10px 12px', borderRadius: 8, border: '1px solid var(--border-strong)', background: 'var(--bg-page)', fontSize: 13, fontWeight: 600 }}
+            >
+              <option value="up">Görüş: Yükseliş ▲</option>
+              <option value="flat">Görüş: Yatay ●</option>
+              <option value="down">Görüş: Düşüş ▼</option>
+            </select>
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            <input
+              type="text"
+              value={commentText}
+              onChange={(e) => setCommentText(e.target.value)}
+              placeholder="Altın piyasası hakkındaki sorunuzu veya yorumunuzu yazın (bağlantı yasaktır)..."
+              maxLength={280}
+              aria-label="Yorumunuz"
+              style={{ flex: '1 1 260px', padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border-strong)', background: 'var(--bg-page)', fontSize: 13.5 }}
+            />
+            <button
+              type="submit"
+              disabled={submitting}
+              style={{
+                background: 'var(--bg-header)',
+                color: '#FCE782',
+                border: 'none',
+                borderRadius: 8,
+                padding: '10px 18px',
+                fontSize: 13,
+                fontWeight: 800,
+                cursor: 'pointer',
+              }}
+            >
+              {submitting ? 'Gönderiliyor...' : 'Yorum Gönder'}
+            </button>
+          </div>
+          {statusMsg && (
+            <p style={{ fontSize: 12, fontWeight: 700, color: 'var(--gold-dark)', margin: 0 }}>{statusMsg}</p>
+          )}
+        </form>
+
+        {comments.length === 0 ? (
+          <div style={{ padding: 14, borderRadius: 8, background: 'var(--bg-table-h)', border: '1px solid var(--border)', fontSize: 13, color: 'var(--text-muted)' }}>
+            Henüz yeni yorum yok. İlk piyasa yorumunu veya sorunuzu yukarıdan paylaşabilirsiniz.
+          </div>
+        ) : (
+          <div style={{ display: 'grid', gap: 10 }}>
+            {comments.map((c) => (
+              <div key={c.id} style={{ padding: '12px 14px', borderRadius: 8, background: 'var(--bg-table-h)', border: '1px solid var(--border)', display: 'grid', gap: 6 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--text-primary)' }}>{c.author}</span>
+                    <span className={c.sentiment === 'up' ? 'badge-up' : c.sentiment === 'down' ? 'badge-down' : 'badge-gold'}>
+                      {c.sentiment === 'up' ? '▲ Yükseliş' : c.sentiment === 'down' ? '▼ Düşüş' : '● Yatay'}
+                    </span>
+                  </div>
+                  <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{c.createdAt}</span>
+                </div>
+                <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', margin: 0, lineHeight: 1.55 }}>{c.text}</p>
+              </div>
+            ))}
+          </div>
         )}
       </section>
 
-      {/* Soru & Cevap Forum Başlıkları */}
+      {/* Editoryal Soru & Cevap Başlıkları */}
       <section className="card" style={{ padding: '20px 22px', display: 'grid', gap: 14 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <MessageSquare size={18} color="#1b2f52" aria-hidden="true" />
             <h2 style={{ fontSize: 17, fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-              Yatırımcı Soru &amp; Cevap Konuları
+              Sık Sorulan Yatırımcı Konuları
             </h2>
           </div>
 
@@ -168,57 +312,6 @@ export default function CommunityForum({ threads }: { threads: QAThread[] }) {
             </article>
           ))}
         </div>
-      </section>
-
-      {/* Kişisel Not / Soru Ekleme */}
-      <section className="card" style={{ padding: '20px 22px', display: 'grid', gap: 12 }}>
-        <h2 style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-          Kendi Yatırım Notunuzu veya Sorunuzu Kaydedin
-        </h2>
-        <form onSubmit={addQuestion} style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-          <input
-            type="text"
-            value={questionText}
-            onChange={(e) => setQuestionText(e.target.value)}
-            placeholder="Örn: 20 gr 22 ayar bilezik hedef fiyat notu veya merak ettiğiniz soru..."
-            aria-label="Soru veya yatırım notu"
-            style={{
-              flex: '1 1 240px',
-              padding: '10px 14px',
-              borderRadius: 8,
-              border: '1px solid var(--border-strong)',
-              background: 'var(--bg-page)',
-              color: 'var(--text-primary)',
-              fontSize: 13.5,
-            }}
-          />
-          <button
-            type="submit"
-            style={{
-              background: 'var(--bg-header)',
-              color: '#FCE782',
-              border: 'none',
-              borderRadius: 8,
-              padding: '10px 18px',
-              fontSize: 13,
-              fontWeight: 800,
-              cursor: 'pointer',
-            }}
-          >
-            Not Ekle
-          </button>
-        </form>
-
-        {userQuestions.length > 0 && (
-          <div style={{ display: 'grid', gap: 8 }}>
-            {userQuestions.map((uq) => (
-              <div key={uq.id} style={{ padding: '10px 14px', borderRadius: 8, border: '1px solid var(--gold-border)', background: 'var(--gold-bg)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-                <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>{uq.text}</span>
-                <span style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{uq.date}</span>
-              </div>
-            ))}
-          </div>
-        )}
       </section>
     </div>
   );

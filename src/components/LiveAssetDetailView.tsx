@@ -5,6 +5,8 @@ import { useLiveMarket } from './LiveMarketContext';
 import { ASSET_SPECS, formatAssetPrice, getAssetSpec } from '@/lib/assets';
 import PriceCard from './PriceCard';
 import Converter from './Converter';
+import PriceHistoryChart from './PriceHistoryChart';
+import PriceAlertBox from './PriceAlertBox';
 
 export default function LiveAssetDetailView({ slug }: { slug: string }) {
   const { market, isSyncing, refreshNow } = useLiveMarket();
@@ -203,6 +205,14 @@ export default function LiveAssetDetailView({ slug }: { slug: string }) {
           <Converter items={items} defaultSlug={item.slug} />
         </section>
       )}
+
+      {/* Gerçek Tarihsel Fiyat Grafiği */}
+      {item.unit !== 'RATIO' && (
+        <PriceHistoryChart slug={item.slug} title={`${spec.name} Fiyat Grafiği`} />
+      )}
+
+      {/* Fiyat Alarmı */}
+      {item.unit === 'TRY' && <PriceAlertBox defaultSlug={item.slug} />}
 
       {/* Rehber ve SSS */}
       <div className="responsive-two-col">

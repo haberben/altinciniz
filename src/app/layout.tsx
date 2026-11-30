@@ -36,6 +36,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
+    site: '@altinciniz',
+    creator: '@altinciniz',
     title: 'Canlı Altın Fiyatları & Döviz Kurları | Altıncınız',
     description: 'Gram altın, çeyrek altın, 22 ayar bilezik, döviz ve banka makaslarını anlık takip edin.',
   },
@@ -68,11 +70,19 @@ export default function RootLayout({
         '@id': `${siteUrl}/#organization`,
         name: 'Altıncınız',
         url: siteUrl,
+        email: 'infoaltinciniz@gmail.com',
+        sameAs: ['https://x.com/altinciniz'],
         logo: {
           '@type': 'ImageObject',
           url: `${siteUrl}/apple-icon.png`,
           width: 180,
           height: 180,
+        },
+        contactPoint: {
+          '@type': 'ContactPoint',
+          email: 'infoaltinciniz@gmail.com',
+          contactType: 'customer support',
+          availableLanguage: 'Turkish',
         },
         description:
           'Kapalıçarşı ve serbest piyasa canlı altın fiyatları, döviz kurları, banka makas karşılaştırmaları ve altın hesaplama araçları sunan finans veri platformu.',

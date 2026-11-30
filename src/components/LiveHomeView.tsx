@@ -10,6 +10,8 @@ import GoldTabTable from './GoldTabTable';
 import DataTable from './DataTable';
 import BankTable from './BankTable';
 import Converter from './Converter';
+import PriceHistoryChart from './PriceHistoryChart';
+import PriceAlertBox from './PriceAlertBox';
 
 const GOLD_ORDER = [
   'gram-altin', 'has-altin', '22-ayar-bilezik', '18-ayar-altin', '14-ayar-altin',
@@ -79,6 +81,10 @@ export default function LiveHomeView() {
     { label: 'Canlı Euro Kuru', href: '/euro' },
     { label: 'Gümüş Gram Fiyatı', href: '/gumus' },
     { label: 'Altın Hesaplama Aracı', href: '/hesaplama' },
+    { label: 'Zekat Hesaplama', href: '/zekat-hesaplama' },
+    { label: 'Altın Birikim Simülatörü', href: '/birikim-hesaplama' },
+    { label: 'Ekonomi Takvimi', href: '/ekonomi-takvimi' },
+    { label: 'Sitene Ekle (Widget)', href: '/widget' },
     { label: 'Altın Rehberi & Makaleler', href: '/makaleler' },
     { label: 'Yatırımcı Soru-Cevap', href: '/topluluk' },
   ];
@@ -176,6 +182,12 @@ export default function LiveHomeView() {
 
       {/* Sekmeli Altın Tablosu */}
       <GoldTabTable items={tableGolds} serbestItems={serbestItems} />
+
+      {/* Gerçek Tarihsel Gram Altın Grafiği (1G / 1H / 1A / 1Y) */}
+      <PriceHistoryChart slug="gram-altin" title="Gram Altın Fiyat Grafiği (1G · 1H · 1A · 1Y)" />
+
+      {/* Canlı Fiyat Alarmı */}
+      <PriceAlertBox defaultSlug="gram-altin" />
 
       {/* Döviz ve Değerli Madenler */}
       <div className="market-two-col">
