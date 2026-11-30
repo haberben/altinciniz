@@ -10,7 +10,7 @@ import PriceCard from '@/components/PriceCard';
 import Converter from '@/components/Converter';
 import Link from 'next/link';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 30;
 
 interface Props {
   params: { slug: string };

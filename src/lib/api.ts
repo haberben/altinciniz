@@ -169,7 +169,7 @@ async function fetchSource1(): Promise<AssetItem[] | null> {
         Accept: 'text/html,application/xhtml+xml',
         'Cache-Control': 'no-cache',
       },
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(1800),
     });
     if (!res.ok) return null;
     const html = await res.text();
@@ -217,7 +217,7 @@ async function fetchSource2(): Promise<{
         Accept: 'text/html,application/xhtml+xml',
         'Cache-Control': 'no-cache',
       },
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(1800),
     });
     if (!res.ok) return null;
     const html = await res.text();
@@ -326,7 +326,7 @@ async function fetchTruncgilData(): Promise<AssetItem[] | null> {
     const res = await fetch('https://finans.truncgil.com/today.json', {
       cache: 'no-store',
       headers: { 'User-Agent': 'Mozilla/5.0', 'Cache-Control': 'no-cache' },
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(1800),
     });
     if (!res.ok) return null;
     const json = await res.json();
@@ -393,9 +393,15 @@ function timeToSec(hhmmss?: string): number {
 }
 
 // ─────────────────────────────────────────────────────────────
-// ANA VERİ ORKESTRASYONU (Önbelleksiz Anlık Veri Akışı)
+// ANA VERİ ORKESTRASYONU (4sn Single-Flight Önbellek = Sıfır Sekme Gecikmesi)
 // ─────────────────────────────────────────────────────────────
-export async function getMarketData(): Promise<MarketResponse> {
+const MEMORY_TTL_MS = 4000;
+const STALE_EMERGENCY_MS = 300000;
+let cachedResponse: MarketResponse | null = null;
+let cachedTimestamp = 0;
+let inFlightFetch: Promise<MarketResponse> | null = null;
+
+async function fetchFreshMarketData(): Promise<MarketResponse> {
   const epoch15s = Math.floor(Date.now() / 15000);
   const rotateToSource2 = epoch15s % 2 !== 0;
 
@@ -408,6 +414,16 @@ export async function getMarketData(): Promise<MarketResponse> {
   const s1 = res1.status === 'fulfilled' ? res1.value : null;
   const s2 = res2.status === 'fulfilled' ? res2.value : null;
   const s3 = res3.status === 'fulfilled' ? res3.value : null;
+
+  // Eğer tüm canlı kaynaklar anlık zaman aşımına uğradıysa son 5 dk içindeki gerçek veriyi koru
+  if (!s1 && !s2 && !s3 && cachedResponse && Date.now() - cachedTimestamp < STALE_EMERGENCY_MS) {
+    return {
+      ...cachedResponse,
+      updateDate: getTRTime(),
+      updateDateLong: getTRDateLong(),
+      updatedIso: new Date().toISOString(),
+    };
+  }
 
   // Hangisinin saati daha taze kontrol et (ör. biri 20 sn gerideyse taze olanı öne al)
   const s1Time = timeToSec(s1?.find((i) => i.slug === 'gram-altin')?.updateTime);
@@ -523,7 +539,7 @@ export async function getMarketData(): Promise<MarketResponse> {
     });
   }
 
-  return {
+  const result: MarketResponse = {
     items,
     serbestItems,
     banks,
@@ -532,4 +548,30 @@ export async function getMarketData(): Promise<MarketResponse> {
     updatedIso: new Date().toISOString(),
     activeSource,
   };
+
+  cachedResponse = result;
+  cachedTimestamp = Date.now();
+  return result;
+}
+
+export async function getMarketData(): Promise<MarketResponse> {
+  const now = Date.now();
+  if (cachedResponse && now - cachedTimestamp < MEMORY_TTL_MS) {
+    return {
+      ...cachedResponse,
+      updateDate: getTRTime(),
+      updateDateLong: getTRDateLong(),
+      updatedIso: new Date().toISOString(),
+    };
+  }
+
+  if (inFlightFetch) {
+    return inFlightFetch;
+  }
+
+  inFlightFetch = fetchFreshMarketData().finally(() => {
+    inFlightFetch = null;
+  });
+
+  return inFlightFetch;
 }

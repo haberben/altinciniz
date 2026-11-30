@@ -131,13 +131,30 @@ export default function LiveAssetDetailView({ slug }: { slug: string }) {
         </div>
       </section>
 
-      {/* AI Overview Hızlı Cevap Kapsülü */}
-      <section className="card" style={{ padding: '14px 18px', borderLeft: '4px solid var(--gold)', background: '#fffdf7' }}>
+      {/* AI Overview Hızlı Cevap Kapsülü + Dolar Paritesi */}
+      <section className="card" style={{ padding: '14px 18px', borderLeft: '4px solid var(--gold)', background: '#fffdf7', display: 'grid', gap: 8 }}>
         <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', margin: 0, lineHeight: 1.65 }}>
           <strong style={{ color: 'var(--text-primary)' }}>Kısa Cevap ({updateDateLong}):</strong>{' '}
           1 {spec.unitLabel} <strong>{spec.name}</strong> bugün canlı piyasada <strong>{buyStr}</strong> seviyesinden alınıp{' '}
           <strong>{sellStr}</strong> seviyesinden satılmaktadır. Alış-satış makası {formatAssetPrice(spread, item)} tutarındadır.
         </p>
+        {(() => {
+          const usd = items.find((i) => i.slug === 'dolar');
+          if (item.unit === 'TRY' && item.slug !== 'dolar' && usd && usd.priceSelling > 0) {
+            const inUsd = item.priceSelling / usd.priceSelling;
+            return (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                <span className="badge-gold">
+                  Dolar Karşılığı: 1 {spec.unitLabel} {spec.shortName} ≈ ${inUsd.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD
+                </span>
+                <span className="badge-gold">
+                  Alış / Satış Makası: %{spreadPct.toFixed(2)}
+                </span>
+              </div>
+            );
+          }
+          return null;
+        })()}
       </section>
 
       {/* Hızlı Çoklu Miktar Tablosu */}

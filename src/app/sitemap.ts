@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { ASSET_SPECS } from '@/lib/assets';
 import { ALL_GUIDE_SLUGS } from '@/lib/guides';
+import { ALL_CITY_SLUGS } from '@/lib/cities';
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://altinciniz.com';
 
@@ -68,5 +69,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
-  return [...staticRoutes, ...assetRoutes, ...guideRoutes];
+  const cityRoutes: MetadataRoute.Sitemap = ALL_CITY_SLUGS.map((slug) => ({
+    url: `${baseUrl}/sehir/${slug}`,
+    lastModified: now,
+    changeFrequency: 'hourly',
+    priority: 0.85,
+  }));
+
+  return [...staticRoutes, ...assetRoutes, ...guideRoutes, ...cityRoutes];
 }

@@ -6,7 +6,7 @@ import SiteFooter from '@/components/SiteFooter';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 30;
 
 export const metadata: Metadata = {
   title: 'Altın Rehberi & Ekonomi Makaleleri (2026) | Altıncınız',

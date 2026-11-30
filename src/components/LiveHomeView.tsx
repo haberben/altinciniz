@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useLiveMarket } from './LiveMarketContext';
 import { formatAssetPrice } from '@/lib/assets';
 import { SEO_GUIDES } from '@/lib/guides';
+import { TURKISH_CITIES } from '@/lib/cities';
 import PriceCard from './PriceCard';
 import GoldTabTable from './GoldTabTable';
 import DataTable from './DataTable';
@@ -33,6 +34,15 @@ export default function LiveHomeView() {
   const bilezik22 = items.find((i) => i.slug === '22-ayar-bilezik');
   const dolar = items.find((i) => i.slug === 'dolar');
   const euro = items.find((i) => i.slug === 'euro');
+
+  const bestBank = banks?.[0];
+  const gramInUsd = gramAltin && dolar && dolar.priceSelling > 0
+    ? gramAltin.priceSelling / dolar.priceSelling
+    : 0;
+  const serbestGram = serbestItems?.find((i) => i.slug === 'gram-altin');
+  const retailWholesaleDiff = gramAltin && serbestGram
+    ? gramAltin.priceSelling - serbestGram.priceSelling
+    : 0;
 
   const faqs = [
     {
@@ -131,6 +141,8 @@ export default function LiveHomeView() {
             padding: '14px 18px',
             borderLeft: '4px solid var(--gold)',
             background: '#fffdf7',
+            display: 'grid',
+            gap: 10,
           }}
         >
           <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', margin: 0, lineHeight: 1.65 }}>
@@ -140,6 +152,25 @@ export default function LiveHomeView() {
             <strong>{formatAssetPrice(ceyrek.priceSelling, ceyrek)}</strong> ve <strong>Dolar kuru</strong>{' '}
             <strong>{formatAssetPrice(dolar.priceSelling, dolar)}</strong> seviyesinden işlem görmektedir.
           </p>
+
+          {/* Sıfır Gecikmeli Canlı Piyasa Nabzı Göstergeleri */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, fontSize: 12 }}>
+            {bestBank && (
+              <span className="badge-up">
+                En Dar Banka Makası: {bestBank.name} ({bestBank.spread.toFixed(2)} ₺)
+              </span>
+            )}
+            {gramInUsd > 0 && (
+              <span className="badge-gold">
+                1 Gram Altın = ${gramInUsd.toFixed(2)} USD
+              </span>
+            )}
+            {retailWholesaleDiff !== 0 && (
+              <span className="badge-gold">
+                Kapalıçarşı–Serbest Farkı: {retailWholesaleDiff > 0 ? '+' : ''}{retailWholesaleDiff.toFixed(2)} ₺
+              </span>
+            )}
+          </div>
         </section>
       )}
 
@@ -213,6 +244,31 @@ export default function LiveHomeView() {
               }}
             >
               {q.label}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Şehir Bazlı Altın Fiyatları */}
+      <section className="seo-section">
+        <h2>İl İl Canlı Altın Fiyatları</h2>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          {Object.values(TURKISH_CITIES).map((c) => (
+            <Link
+              key={c.slug}
+              href={`/sehir/${c.slug}`}
+              style={{
+                padding: '6px 13px',
+                borderRadius: 999,
+                border: '1px solid var(--border-strong)',
+                background: 'var(--bg-table-h)',
+                color: 'var(--text-primary)',
+                fontSize: 12.5,
+                fontWeight: 600,
+                textDecoration: 'none',
+              }}
+            >
+              {c.name} Altın Fiyatları
             </Link>
           ))}
         </div>

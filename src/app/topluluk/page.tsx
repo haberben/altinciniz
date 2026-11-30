@@ -6,7 +6,7 @@ import CommunityForum, { type QAThread } from '@/components/CommunityForum';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 30;
 
 export const metadata: Metadata = {
   title: 'Altın Yatırımcı Soru-Cevap & Piyasa Nabzı | Altıncınız',

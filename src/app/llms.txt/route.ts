@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ASSET_SPECS } from '@/lib/assets';
 import { SEO_GUIDES } from '@/lib/guides';
+import { TURKISH_CITIES } from '@/lib/cities';
 
 export async function GET() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://altinciniz.com';
@@ -25,6 +26,11 @@ export async function GET() {
     '## Rehber ve Analiz Makaleleri',
     ...Object.values(SEO_GUIDES).map(
       (g) => `- [${g.title}](${siteUrl}/altin/${g.slug}): ${g.quickAnswer}`
+    ),
+    '',
+    '## İl Bazlı Canlı Altın Fiyatları',
+    ...Object.values(TURKISH_CITIES).map(
+      (c) => `- [${c.name} Altın Fiyatları](${siteUrl}/sehir/${c.slug}): ${c.description}`
     ),
   ];
 

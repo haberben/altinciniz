@@ -1,7 +1,9 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, useRef, useCallback } from 'react';
+import { usePathname } from 'next/navigation';
 import type { MarketResponse } from '@/lib/api';
+import { formatAssetPrice } from '@/lib/assets';
 
 interface LiveMarketContextValue {
   market: MarketResponse;
@@ -25,10 +27,40 @@ export function LiveMarketProvider({
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastTickMs, setLastTickMs] = useState<number>(() => Date.now());
   const inFlightRef = useRef(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     setMarket(initialData);
   }, [initialData]);
+
+  // Tarayıcı sekme başlığında ALTINCINIZ + anlık Gram Altın fiyatını canlı tut
+  useEffect(() => {
+    if (typeof document === 'undefined' || !market?.items?.length) return;
+    const gram = market.items.find((i) => i.slug === 'gram-altin');
+    if (!gram) return;
+
+    const gramText = formatAssetPrice(gram.priceSelling, gram);
+    const slugFromPath = pathname && pathname !== '/' ? pathname.replace(/^\//, '') : '';
+    const currentAsset = slugFromPath ? market.items.find((i) => i.slug === slugFromPath) : undefined;
+
+    if (pathname === '/') {
+      document.title = `ALTINCINIZ · Gram: ${gramText} | Canlı Altın Fiyatları`;
+    } else if (currentAsset && currentAsset.slug !== 'gram-altin') {
+      document.title = `ALTINCINIZ · ${currentAsset.name}: ${formatAssetPrice(currentAsset.priceSelling, currentAsset)} | Gram: ${gramText}`;
+    } else {
+      const pageLabel =
+        pathname === '/hesaplama'
+          ? 'Altın Hesaplama'
+          : pathname === '/makaleler'
+            ? 'Makaleler'
+            : pathname === '/topluluk'
+              ? 'Soru-Cevap'
+              : pathname.startsWith('/sehir/')
+                ? 'Şehir Fiyatları'
+                : 'Canlı Altın';
+      document.title = `ALTINCINIZ · Gram: ${gramText} | ${pageLabel}`;
+    }
+  }, [market, pathname]);
 
   const fetchLatest = useCallback(async () => {
     if (inFlightRef.current) return;
@@ -56,7 +88,6 @@ export function LiveMarketProvider({
   }, []);
 
   useEffect(() => {
-    // Sayfa/PWA açılır açılmaz anında taze veri çek
     fetchLatest();
 
     const interval = setInterval(fetchLatest, pollIntervalMs);

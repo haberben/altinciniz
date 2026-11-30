@@ -8,19 +8,31 @@ import type { Metadata } from 'next';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Altın Fiyatları (Canlı) – Gram Altın, Çeyrek Altın Ne Kadar? | Altıncınız',
-  description:
-    'Anlık Kapalıçarşı ve serbest piyasa gram altın, çeyrek altın, yarım altın, tam altın, cumhuriyet altını, 22 ayar bilezik fiyatları, 12 banka makas karşılaştırması ve canlı altın hesaplama.',
-  alternates: {
-    canonical: '/',
-  },
-  openGraph: {
-    title: 'Canlı Altın Fiyatları: Kapalıçarşı Gram Altın & Döviz | Altıncınız',
+export async function generateMetadata(): Promise<Metadata> {
+  const { items } = await getMarketData();
+  const gramAltin = items.find((i) => i.slug === 'gram-altin');
+  const gramStr = gramAltin ? formatAssetPrice(gramAltin.priceSelling, gramAltin) : '';
+
+  return {
+    title: {
+      absolute: gramStr
+        ? `ALTINCINIZ · Gram: ${gramStr} | Canlı Altın Fiyatları & Döviz`
+        : 'ALTINCINIZ | Canlı Gram Altın, Çeyrek Altın ve Döviz Fiyatları',
+    },
     description:
-      'Gram altın, çeyrek altın, 22 ayar bilezik, banka makasları ve döviz kurları saniyeler içinde canlı güncellenir.',
-  },
-};
+      'Anlık Kapalıçarşı ve serbest piyasa gram altın, çeyrek altın, yarım altın, tam altın, cumhuriyet altını, 22 ayar bilezik fiyatları, 12 banka makas karşılaştırması ve canlı altın hesaplama.',
+    alternates: {
+      canonical: '/',
+    },
+    openGraph: {
+      title: gramStr
+        ? `ALTINCINIZ · Gram Altın ${gramStr} – Canlı Piyasa`
+        : 'Canlı Altın Fiyatları: Kapalıçarşı Gram Altın & Döviz | Altıncınız',
+      description:
+        'Gram altın, çeyrek altın, 22 ayar bilezik, banka makasları ve döviz kurları saniyeler içinde canlı güncellenir.',
+    },
+  };
+}
 
 export default async function Home() {
   const marketData = await getMarketData();

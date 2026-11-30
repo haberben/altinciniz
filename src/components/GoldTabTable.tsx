@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import type { AssetItem } from '@/lib/api';
 import { formatAssetPrice } from '@/lib/assets';
 import Link from 'next/link';
@@ -21,6 +21,15 @@ const TABS: { key: Tab; label: string }[] = [
 export default function GoldTabTable({ items, serbestItems = [] }: Props) {
   const [tab, setTab] = useState<Tab>('kapalicarsi');
   const [query, setQuery] = useState<string>('');
+
+  useEffect(() => {
+    try {
+      const qParam = new URLSearchParams(window.location.search).get('q');
+      if (qParam) setQuery(qParam);
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const serbestMap = useMemo(() => {
     const map = new Map<string, AssetItem>();
