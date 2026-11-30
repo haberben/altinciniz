@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const gramText = gram ? formatAssetPrice(gram.priceSelling, gram) : '';
 
   return {
-    title: `${city.name} Altın Fiyatları (${updateDateLong}) – ${gramText ? `Gram: ${gramText}` : 'Canlı'} | Altıncınız`,
+    title: `${city.name} Altın Fiyatları (${updateDateLong}) – ${gramText ? `Gram: ${gramText}` : 'Canlı'}`,
     description: city.description,
     alternates: { canonical: `/sehir/${city.slug}` },
     openGraph: {

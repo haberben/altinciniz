@@ -9,7 +9,7 @@ import type { Metadata } from 'next';
 export const revalidate = 30;
 
 export const metadata: Metadata = {
-  title: 'Altın Yatırımcı Soru-Cevap & Piyasa Nabzı | Altıncınız',
+  title: 'Altın Yatırımcı Soru-Cevap & Piyasa Nabzı',
   description:
     'Altın yatırımcılarının en çok sorduğu sorular: Banka mı kuyumcu mu, 24 ayar gram mı 22 ayar bilezik mi, eski çeyrek mi yeni çeyrek mi, makas saatleri ve piyasa nabzı.',
   alternates: { canonical: '/topluluk' },

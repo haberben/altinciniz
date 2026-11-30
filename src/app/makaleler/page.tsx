@@ -9,7 +9,7 @@ import type { Metadata } from 'next';
 export const revalidate = 30;
 
 export const metadata: Metadata = {
-  title: 'Altın Rehberi & Ekonomi Makaleleri (2026) | Altıncınız',
+  title: 'Altın Rehberi & Ekonomi Makaleleri (2026)',
   description:
     'Gram altın nasıl hesaplanır, çeyrek altın kaç gram, banka mı fiziki altın mı avantajlı, sahte altın nasıl anlaşılır? Altın yatırımcıları için kapsamlı bilgi merkezi.',
   alternates: { canonical: '/makaleler' },
