@@ -61,9 +61,13 @@ export function LiveMarketProvider({
                   ? 'Canlı Widget'
                   : pathname === '/makaleler'
                     ? 'Makaleler'
-                    : pathname === '/topluluk'
-                      ? 'Soru-Cevap'
-                      : pathname.startsWith('/sehir/')
+                    : pathname === '/tcmb-kurlari'
+                      ? 'TCMB Kurları'
+                      : pathname === '/karsilastirma'
+                        ? 'Altın Kıyaslama'
+                        : pathname === '/ekran'
+                          ? 'Tam Ekran Piyasa'
+                          : pathname.startsWith('/sehir/')
                         ? 'Şehir Fiyatları'
                         : 'Canlı Altın';
       document.title = `ALTINCINIZ · Gram: ${gramText} | ${pageLabel}`;

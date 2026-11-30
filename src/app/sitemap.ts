@@ -52,10 +52,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/topluluk`,
+      url: `${baseUrl}/tcmb-kurlari`,
+      lastModified: now,
+      changeFrequency: 'daily',
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/karsilastirma`,
       lastModified: now,
       changeFrequency: 'daily',
       priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/ekran`,
+      lastModified: now,
+      changeFrequency: 'hourly',
+      priority: 0.8,
     },
     {
       url: `${baseUrl}/hakkimizda`,

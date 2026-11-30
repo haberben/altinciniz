@@ -20,17 +20,17 @@ const NAV_LINKS = [
   { label: '22 Ayar Bilezik', href: '/22-ayar-bilezik' },
   { label: 'Dolar', href: '/dolar' },
   { label: 'Euro', href: '/euro' },
+  { label: 'TCMB Kurları', href: '/tcmb-kurlari' },
+  { label: 'Kıyasla', href: '/karsilastirma' },
   { label: 'Hesaplama', href: '/hesaplama' },
-  { label: 'Zekat', href: '/zekat-hesaplama' },
-  { label: 'Takvim', href: '/ekonomi-takvimi' },
+  { label: 'Tam Ekran', href: '/ekran' },
   { label: 'Makaleler', href: '/makaleler' },
-  { label: 'Soru-Cevap', href: '/topluluk' },
 ];
 
 export default function SiteHeader({ items: propItems, updateDate, activePath = '/' }: Props) {
   const ctx = useLiveMarket(
     propItems
-      ? { items: propItems, serbestItems: propItems, banks: [], updateDate: updateDate || '', updateDateLong: '', updatedIso: '', activeSource: '' }
+      ? { items: propItems, serbestItems: propItems, banks: [], bankUsd: [], bankEur: [], tcmbRates: [], updateDate: updateDate || '', updateDateLong: '', updatedIso: '', activeSource: '' }
       : undefined
   );
   const gramAltin = ctx.market.items.find((i) => i.slug === 'gram-altin');

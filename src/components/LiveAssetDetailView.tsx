@@ -7,10 +7,13 @@ import PriceCard from './PriceCard';
 import Converter from './Converter';
 import PriceHistoryChart from './PriceHistoryChart';
 import PriceAlertBox from './PriceAlertBox';
+import BankTable from './BankTable';
+import TcmbTable from './TcmbTable';
+import SharePriceCard from './SharePriceCard';
 
 export default function LiveAssetDetailView({ slug }: { slug: string }) {
   const { market, isSyncing, refreshNow } = useLiveMarket();
-  const { items, serbestItems, updateDate, updateDateLong, updatedIso } = market;
+  const { items, serbestItems, banks, bankUsd, bankEur, tcmbRates, tcmbDate, updateDate, updateDateLong, updatedIso } = market;
 
   const spec = getAssetSpec(slug);
   const item = items.find((i) => i.slug === slug);
@@ -213,6 +216,23 @@ export default function LiveAssetDetailView({ slug }: { slug: string }) {
 
       {/* Fiyat Alarmı */}
       {item.unit === 'TRY' && <PriceAlertBox defaultSlug={item.slug} />}
+
+      {/* Dövizlerde Bankalar Arası Makas ve TCMB Resmi Kuru */}
+      {item.slug === 'dolar' && (
+        <>
+          <BankTable banks={banks} bankUsd={bankUsd} bankEur={bankEur} defaultTab="usd" />
+          <TcmbTable rates={tcmbRates.filter((r) => ['USD', 'EUR', 'GBP', 'CHF'].includes(r.code))} tcmbDate={tcmbDate} />
+        </>
+      )}
+      {item.slug === 'euro' && (
+        <>
+          <BankTable banks={banks} bankUsd={bankUsd} bankEur={bankEur} defaultTab="eur" />
+          <TcmbTable rates={tcmbRates.filter((r) => ['EUR', 'USD', 'GBP', 'CHF'].includes(r.code))} tcmbDate={tcmbDate} />
+        </>
+      )}
+
+      {/* Tek Tıkla Paylaşılabilir Fiyat Kartı */}
+      <SharePriceCard />
 
       {/* Rehber ve SSS */}
       <div className="responsive-two-col">

@@ -45,6 +45,9 @@ export default function SiteFooter() {
               <li><Link href="/tam-altin" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Tam Altın Fiyatı</Link></li>
               <li><Link href="/cumhuriyet-altini" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Cumhuriyet Altını</Link></li>
               <li><Link href="/ata-altin" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Ata Altın Fiyatı</Link></li>
+              <li><Link href="/resat-altin" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Reşat Altın Fiyatı</Link></li>
+              <li><Link href="/hamit-altin" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Hamit Altın Fiyatı</Link></li>
+              <li><Link href="/ikibucuk-altin" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>İkibuçuk (Gremse) Altın</Link></li>
               <li><Link href="/22-ayar-bilezik" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>22 Ayar Bilezik Gram</Link></li>
             </ul>
           </div>
@@ -57,9 +60,10 @@ export default function SiteFooter() {
               <li><Link href="/dolar" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Amerikan Doları (USD)</Link></li>
               <li><Link href="/euro" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Euro Kuru (EUR)</Link></li>
               <li><Link href="/sterlin" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>İngiliz Sterlini (GBP)</Link></li>
-              <li><Link href="/isvicre-frangi" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>İsviçre Frangı (CHF)</Link></li>
-              <li><Link href="/suudi-riyali" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Suudi Riyali (SAR)</Link></li>
+              <li><Link href="/tcmb-kurlari" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>TCMB Resmi Döviz Kurları</Link></li>
               <li><Link href="/gumus" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Gümüş Gram Fiyatı</Link></li>
+              <li><Link href="/gram-platin" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Gram Platin Fiyatı</Link></li>
+              <li><Link href="/gram-paladyum" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Gram Paladyum Fiyatı</Link></li>
               <li><Link href="/altin-ons" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Ons Altın ($)</Link></li>
             </ul>
           </div>
@@ -70,12 +74,13 @@ export default function SiteFooter() {
             </h3>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8, fontSize: 13 }}>
               <li><Link href="/hesaplama" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Canlı Altın Hesaplama</Link></li>
+              <li><Link href="/karsilastirma" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Geçmiş Altın Kıyaslama</Link></li>
+              <li><Link href="/ekran" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Tam Ekran Canlı Pano</Link></li>
               <li><Link href="/zekat-hesaplama" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Altın Zekat Hesaplama</Link></li>
               <li><Link href="/birikim-hesaplama" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Düzenli Altın Birikim Simülatörü</Link></li>
               <li><Link href="/ekonomi-takvimi" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Ekonomi Takvimi (Fed &amp; TCMB)</Link></li>
               <li><Link href="/widget" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Sitene Ekle (Canlı Widget)</Link></li>
               <li><Link href="/makaleler" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Tüm Makaleler &amp; Rehber</Link></li>
-              <li><Link href="/topluluk" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Soru-Cevap &amp; Canlı Yorumlar</Link></li>
             </ul>
           </div>
 

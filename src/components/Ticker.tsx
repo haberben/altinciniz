@@ -17,7 +17,7 @@ const KEY_ASSETS = [
 export default function Ticker({ items: propItems, updateDate: propDate }: { items?: AssetItem[]; updateDate?: string }) {
   const ctx = useLiveMarket(
     propItems
-      ? { items: propItems, serbestItems: propItems, banks: [], updateDate: propDate || '', updateDateLong: '', updatedIso: '', activeSource: '' }
+      ? { items: propItems, serbestItems: propItems, banks: [], bankUsd: [], bankEur: [], tcmbRates: [], updateDate: propDate || '', updateDateLong: '', updatedIso: '', activeSource: '' }
       : undefined
   );
   const items = propItems && !ctx.lastTickMs ? propItems : ctx.market.items;

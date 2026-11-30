@@ -17,7 +17,7 @@ export default function Converter({ items: propItems, defaultSlug = 'gram-altin'
 
   const ctx = useLiveMarket(
     propItems
-      ? { items: propItems, serbestItems: propItems, banks: [], updateDate: '', updateDateLong: '', updatedIso: '', activeSource: '' }
+      ? { items: propItems, serbestItems: propItems, banks: [], bankUsd: [], bankEur: [], tcmbRates: [], updateDate: '', updateDateLong: '', updatedIso: '', activeSource: '' }
       : undefined
   );
 

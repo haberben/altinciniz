@@ -18,7 +18,7 @@ const TL_PRESETS = [10000, 25000, 50000, 100000, 250000, 500000];
 export default function CalculatorSuite({ initialItems, defaultSlug = 'gram-altin' }: { initialItems?: AssetItem[]; defaultSlug?: string }) {
   const ctx = useLiveMarket(
     initialItems
-      ? { items: initialItems, serbestItems: initialItems, banks: [], updateDate: '', updateDateLong: '', updatedIso: '', activeSource: '' }
+      ? { items: initialItems, serbestItems: initialItems, banks: [], bankUsd: [], bankEur: [], tcmbRates: [], updateDate: '', updateDateLong: '', updatedIso: '', activeSource: '' }
       : undefined
   );
   const items = useMemo(() => ctx.market.items.filter((i) => i.unit === 'TRY'), [ctx.market.items]);

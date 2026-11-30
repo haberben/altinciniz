@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-type RangeKey = '1d' | '5d' | '1mo' | '1y';
+type RangeKey = '1d' | '5d' | '1mo' | '3mo' | '6mo' | '1y';
 
 const RANGE_CONF: Record<RangeKey, { range: string; interval: string; ttl: number }> = {
   '1d': { range: '1d', interval: '15m', ttl: 60 },
   '5d': { range: '5d', interval: '1h', ttl: 120 },
   '1mo': { range: '1mo', interval: '1d', ttl: 300 },
+  '3mo': { range: '3mo', interval: '1d', ttl: 300 },
+  '6mo': { range: '6mo', interval: '1d', ttl: 600 },
   '1y': { range: '1y', interval: '1wk', ttl: 600 },
 };
 
@@ -23,14 +25,19 @@ const GOLD_FACTORS: Record<string, number> = {
   'tam-eski': 6.426,
   'cumhuriyet-altini': 6.615,
   'ata-altin': 6.615,
+  'resat-altin': 6.6,
+  'hamit-altin': 6.6,
   'besli-ata': 33.075,
   'gremse-altin': 16.065,
+  'ikibucuk-altin': 16.065,
 };
 
 const DIRECT_SYMBOLS: Record<string, { symbol: string; divideByOns?: boolean; multiplyUsd?: boolean }> = {
   'altin-ons': { symbol: 'GC=F' },
   'gumus-ons': { symbol: 'SI=F' },
   gumus: { symbol: 'SI=F', divideByOns: true, multiplyUsd: true },
+  'gram-platin': { symbol: 'PL=F', divideByOns: true, multiplyUsd: true },
+  'gram-paladyum': { symbol: 'PA=F', divideByOns: true, multiplyUsd: true },
   dolar: { symbol: 'USDTRY=X' },
   euro: { symbol: 'EURTRY=X' },
   sterlin: { symbol: 'GBPTRY=X' },
@@ -70,7 +77,7 @@ function formatLabel(unixSec: number, range: RangeKey): string {
   if (range === '5d') {
     return new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(d);
   }
-  return new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'short', year: range === '1y' ? '2-digit' : undefined }).format(d);
+  return new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'short', year: range === '1y' || range === '6mo' ? '2-digit' : undefined }).format(d);
 }
 
 export async function GET(req: NextRequest) {
